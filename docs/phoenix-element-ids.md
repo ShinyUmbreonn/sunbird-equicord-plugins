@@ -206,3 +206,21 @@ The debug shell has an ID recorder: `POST /themes/elements {"record": true, "res
 prerelease builds), so build `phoenix-loader` from the repository and preload it, as `scripts/dev-linux.sh` does. The shell
 needs `SUNBIRD_DEVTOOLS=1` and the token in `<sunbird home>/debug-shell-token` as an `X-Sunbird-Token` header. The recording
 holds container names only, but the same shell can run code in your session, so keep the token private.
+
+## Layout notes
+
+Found by coloring each panel and reloading (`POST /themes/reload` re-reads the active theme file, so this is a quick loop):
+
+- The panels are not a simple flex row. `#sidebar-nav` keeps its right edge, so a left margin makes it narrower instead of
+  moving it, and a width wider than its own pushes it over the chat. Its contents are laid out at a fixed width.
+- `#chat-pane`, `#channel-header`, `#friends-main` and the asides take margins as you would expect, except that the side
+  panels run to the window edge with their card inset inside, so a right margin on `#dm-profile-aside` does nothing. Style
+  the card inside it (`#profile-theme`) instead.
+- `#user-panels` spans under the server list and the channel list. A left margin and a width put it under the channel list.
+- `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it (`92%` leaves room for the
+  user card).
+- There is no `calc()`, so spacing that depends on another value is a fixed number.
+- `#title-bar` and `#inbox` clip to the title bar's height, so a shorter bar hides the inbox button.
+- `content` takes a literal character, not an escape (`"☾"`, not `"\263E"`).
+- A `@param` switch is `1` or `0` and a select is its picked text, and both work inside property values, so
+  `opacity: var(--param-x)` and `border-radius: var(--param-round)` make a setting out of a rule.

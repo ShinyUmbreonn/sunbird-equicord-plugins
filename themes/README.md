@@ -2,21 +2,35 @@
 
 ## Midnight (Tokyo Night)
 
-A port of [refact0r's midnight](https://github.com/refact0r/midnight-discord) (Tokyo Night flavor, MIT) to Discord Phoenix.
+A port of [refact0r's midnight](https://github.com/refact0r/midnight-discord) (MIT), Tokyo Night flavor, to Discord Phoenix.
+It is generated, not hand-drawn: [`tools/port-midnight`](../tools/port-midnight) reads the flavor file and the `midnight.css` it
+imports, so a different flavor or a newer midnight is one command away.
 
-Copy `midnight-tokyo-night.theme.css` and the `fonts/` folder into Sunbird's `themes` folder (**Settings → Sunbird →
-Themes → Open folder**), then pick it in the Themes tab.
+Install: copy `midnight-tokyo-night.theme.css` and the `fonts/` folder into Sunbird's `themes` folder (Settings → Sunbird →
+Themes → Open folder), then pick it in the Themes tab.
 
-What's ported:
+### What is ported
 
-- **Colors:** every surface, text, accent, border, hover, mention and status color, computed from midnight's own HSL values.
-  The accent is a setting (`@param accent`).
-- **Layout:** floating rounded cards with a 12px gap, for the sidebar, user panel, chat, member list, DM profile and friends
-  page. IDs are in [`docs/phoenix-element-ids.md`](../docs/phoenix-element-ids.md).
-- **Font:** Figtree (SIL Open Font License, `fonts/OFL.txt`) in place of Discord's main font.
+| Midnight | Phoenix |
+|---|---|
+| `colors.css`: ~500 overrides of Discord's color variables, built from the flavor's palette | 310 token overrides, evaluated to plain colors. The other 137 are lime/magenta "unused" markers and are skipped |
+| "panel separation": every panel a card (`--background-base-lower`, `--radius-lg`, `--border-thickness`, `--border-subtle`) with `--gap` between | The same cards on Phoenix's element IDs ([`docs/phoenix-element-ids.md`](../docs/phoenix-element-ids.md)); spacing fixed at the gap, since element rules have no `calc()` |
+| `--small-user-panel: on` | The server list full height beside the channel list, with the user card under the channel list |
+| `--font: 'figtree'` | Figtree in four weights standing in for Discord's main font |
+| `--custom-dms-icon: custom` | A moon on the home button |
+| `--top-bar-height`, `--top-bar-button-position: titlebar` | A thin top bar with Phoenix's title, buttons and inbox hidden. Settings bring them back |
+| `--border-thickness` | A setting |
+| Discord's `--radius-lg` | A setting (16px by default) |
 
-What isn't: custom window buttons, the moon icon, blur and transparency, the background image, the chat bar and top bar
-options. They restyle Discord's web page, and Phoenix has no web page.
+### What is not
+
+`--animations` and the transition options (CSS transitions), `--custom-window-controls` (Phoenix draws none), the blur, background
+image and custom chat bar options (off in this flavor), and message-level rules (unread divider, highlighted messages, embeds),
+which need element IDs Phoenix does not expose. Midnight moves the inbox button into the chat titlebar; Phoenix clips it inside
+its top bar, so the inbox comes back with the top bar settings instead.
+
+The sidebar is 16px narrower than midnight's because Phoenix lays its contents out at a fixed width, so a few long DM names
+are clipped.
 
 Don't drop midnight's original `.theme.css` into the folder. It uses the same variable names as Phoenix (`--bg-1`, `--text-3`
 and so on) with different meanings, so the colors come out wrong.
