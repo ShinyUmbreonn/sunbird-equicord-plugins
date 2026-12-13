@@ -1,5 +1,5 @@
 // @description Message Logger+: deleted messages stay on screen, edits keep their history, ghost pings are caught, and everything is written to the plugin's log file (port of Equicord's MessageLoggerEnhanced)
-// @version 1.0.1
+// @version 1.0.2
 // @author sunbird-equicord-ports
 // @permissions gateway discord messages
 
@@ -15,7 +15,8 @@ const S = phoenix.settings.define({
   notifyGhostPings: { type: "switch", title: "Banner for ghost pings", default: true },
   whitelistedIds: { type: "text", title: "Always log (ids)", description: "Server, channel or user ids, comma separated.", default: "" },
   blacklistedIds: { type: "text", title: "Never log (ids)", description: "Server, channel or user ids, comma separated. Wins over the whitelist.", default: "" },
-  messageLimit: { type: "number", title: "Entries to keep in the log", description: "0 keeps everything.", default: 500 },
+  messageLimit: { type: "number", title: "Server entries to keep in the log", description: "0 keeps everything.", default: 500 },
+  dmLimit: { type: "number", title: "DM entries to keep in the log", description: "Kept apart from servers so a busy server can't push your DMs out. 0 keeps everything.", default: 5000 },
   cacheLimit: { type: "number", title: "Messages to remember", description: "How many recent messages are held to log them if they're deleted. 0 means no limit.", default: 5000 },
   retainDays: { type: "number", title: "Delete log entries older than (days)", description: "0 keeps them.", default: 0 },
   editsShown: { type: "number", title: "Old versions shown under an edited message", default: 3 },
@@ -29,7 +30,7 @@ const guildOf = new Map(); // channel id -> guild id or null
 let me = null; // { id }
 let openChannel = null;
 let alive = true;
-const stats = { created: 0, remembered: 0, ignored: {}, updates: 0, deleteSeen: 0, deleteLogged: 0, deletePassed: {}, history: 0, prefilled: 0, prefillError: null, missing: [] };
+const stats = { created: 0, remembered: 0, ignored: {}, updates: 0, deleteSeen: 0, deleteLogged: 0, deletePassed: {}, history: 0, prefilled: 0, prefillBad: 0, reinjected: 0, prefillError: null, missing: [] };
 const bump = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
 const setMe = (u) => { if (u?.id && !me) me = { id: u.id }; };
 const noteCtx = (ctx) => { if (ctx?.channelId) openChannel = ctx.channelId; setMe({ id: ctx?.currentUserId }); };
@@ -53,8 +54,19 @@ function trim() {
     const cutoff = Date.now() - days * 864e5;
     for (let i = log.length - 1; i >= 0; i--) if ((log[i].deletedAt ?? log[i].loggedAt) < cutoff) { byId.delete(log[i].id); log.splice(i, 1); }
   }
-  const max = Number(S.messageLimit) || 0;
-  if (max > 0 && log.length > max) for (const e of log.splice(0, log.length - max)) byId.delete(e.id);
+  // servers and DMs are capped separately, oldest first
+  const drop = new Set();
+  for (const [isServer, limit] of [[true, Number(S.messageLimit) || 0], [false, Number(S.dmLimit) || 0]]) {
+    if (limit <= 0) continue;
+    const mine = log.filter((e) => !!e.guildId === isServer);
+    for (const e of mine.slice(0, Math.max(0, mine.length - limit))) drop.add(e);
+  }
+  if (drop.size) {
+    const keep = log.filter((e) => !drop.has(e));
+    for (const e of drop) byId.delete(e.id);
+    log.length = 0;
+    log.push(...keep);
+  }
 }
 trim();
 
@@ -198,12 +210,13 @@ async function prefill() {
   if (!phoenix.stores?.sql) return;
   const n = Math.min(Math.max(Math.floor(Number(S.cacheLimit)) || 1000, 100), 5000);
   let rows;
-  try { rows = await phoenix.stores.sql(`SELECT v FROM messages ORDER BY substr(k, 22) DESC LIMIT ${n}`); }
+  // v is a BLOB, which arrives as an array of bytes unless it is cast to text
+  try { rows = await phoenix.stores.sql(`SELECT CAST(v AS TEXT) AS v FROM messages ORDER BY substr(k, 22) DESC LIMIT ${n}`);  }
   catch (e) { stats.prefillError = String(e?.message ?? e); return; }
   stats.prefillError = null;
   for (const r of rows.reverse()) {
     let m;
-    try { m = JSON.parse(typeof r.v === "string" ? r.v : String(r.v)); } catch { continue; }
+    try { m = JSON.parse(r.v); } catch { stats.prefillBad++; continue; }
     if (!m?.id || cache.has(m.id) || isGone(m.id)) continue;
     m.type ??= 0;
     if (m.guild_id) guildOf.set(m.channel_id, m.guild_id);
@@ -252,6 +265,7 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix
     return id >= lo && (hi === null || id <= hi) && (before === null || id < before) && (after === null || id > after);
   });
   if (!back.length) return;
+  stats.reinjected += back.length;
   const all = page.concat(back.map((e) => ({ ...e.message, embeds: [] })));
   all.sort((a, b) => (BigInt(b.id) > BigInt(a.id) ? 1 : -1));
   return { body: all };
@@ -326,10 +340,10 @@ phoenix.commands.register({
         "Message Logger+ debug",
         `events this build has: ${["messageCreate", "messageUpdate", "messageDelete", "messageDeleteBulk"].map((n) => `${n} ${phoenix.gateway[n] && !stats.missing.some((x) => x.startsWith(n)) ? "yes" : "NO"}`).join(", ")}`,
         `me: ${me ? "known" : "unknown"} · open channel: ${openChannel ?? "none yet"}`,
-        `messages seen: ${stats.created} new, ${stats.updates} updates · remembered ${stats.remembered}, from Phoenix's cache ${stats.prefilled}${stats.prefillError ? ` (cache error: ${stats.prefillError})` : ""}`,
+        `messages seen: ${stats.created} new, ${stats.updates} updates · remembered ${stats.remembered}, from Phoenix's cache ${stats.prefilled}${stats.prefillBad ? ` (${stats.prefillBad} unreadable)` : ""}${stats.prefillError ? ` (cache error: ${stats.prefillError})` : ""}`,
         `not remembered because: ${counts(stats.ignored)}`,
         `deletes: ${stats.deleteSeen} seen, ${stats.deleteLogged} logged, not logged because: ${counts(stats.deletePassed)}`,
-        `history pages: ${stats.history} · cache ${cache.size} · log ${log.length} · ${dirty ? "saving soon" : "saved"}`,
+        `history pages: ${stats.history}, deleted messages put back in them: ${stats.reinjected} · cache ${cache.size} · log ${log.length} (${log.filter((e) => !e.guildId).length} DM) · ${dirty ? "saving soon" : "saved"}`,
       ].join("\n"));
     }
     if (word === "stats") {
