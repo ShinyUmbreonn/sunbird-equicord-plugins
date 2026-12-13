@@ -1,0 +1,33 @@
+# Equicord plugins for Sunbird
+
+A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **155 plugins** from the Equicord and Vencord
+plugin lists. Add it in **Settings → Sunbird** as a plugin repository, and the plugins show up in the catalog beside the
+official ones.
+
+- **49 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
+  block keywords, theme tools, ...), written against Phoenix's own API.
+- **106 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
+  75 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
+
+## Adding it
+
+In Sunbird's settings add the plugin repository `ShinyUmbreonn/sunbird-equicord-plugins`. It reads `external.json` from the latest
+release, which carries every plugin file as an asset. Any HTTPS address that serves `external.json` and the `.js` files beside it
+works as well.
+
+## Building
+
+```
+npm run build   # merges ../sunbird-equicord-ports and ../sunbird-equicord-bridge into dist/
+npm run check   # every entry has a valid name, its file, and a matching sha256
+```
+
+`dist/external.json` is the index: `name`, `description`, `url` (relative), `sha256`, and a `warning` where features are missing.
+When a hand-written port exists for a plugin, the bridged copy is left out so the two never run together.
+
+## Status and licence
+
+Tested against a fake `phoenix` and loaded in a real QuickJS engine; **not yet run in a live Phoenix client**.
+Client mods go against Discord's Terms of Service.
+
+The bridged plugins contain Equicord and Vencord code, so everything here is under **GPL-3.0-or-later** (see `LICENSE`).

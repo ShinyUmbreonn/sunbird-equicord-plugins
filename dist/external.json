@@ -1,0 +1,1162 @@
+[
+  {
+    "name": "base-decoder",
+    "description": "Adds \"Decode Base64\" to the message menu and shows what the message decodes to, only to you (port of Equicord's BaseDecoder)",
+    "format": "js",
+    "url": "base-decoder.js",
+    "sha256": "eae5bf297784231c64a6873b8d972992faa6fd7648ad388317de1fe18b13fdae"
+  },
+  {
+    "name": "better-plus-reacts",
+    "description": "Type +:emoji: to react to the last message, ++:emoji: to react to the one before it, +++:emoji: to the one before that, and so on (port of Equicord's BetterPlusReacts)",
+    "format": "js",
+    "url": "better-plus-reacts.js",
+    "sha256": "6df0677e8e272819d96fec5e6006e95cf8eb7705d8209ae071f1008fb74b9a38"
+  },
+  {
+    "name": "better-time-mention",
+    "description": "/time 24m, /time in 2 hours, /time UTC+2 15:00 or /time Europe/Berlin 15:00 R sends a Discord timestamp for that moment (port of Equicord's BetterTimeMention)",
+    "format": "js",
+    "url": "better-time-mention.js",
+    "sha256": "85fe43052245cc6f0390a4c492d9572248c0216bfe1fd6ba56afad82e9fe1d32"
+  },
+  {
+    "name": "block-keywords",
+    "description": "Hides messages containing words or patterns you list, live and in channel history (port of Equicord's BlockKeywords)",
+    "format": "js",
+    "url": "block-keywords.js",
+    "sha256": "d0b39123e34da1e415447217479c50c1c5446d8045ba7748f31ed1438ddd033d"
+  },
+  {
+    "name": "client-theme",
+    "description": "Colors Discord's whole interface from one accent color you pick, light or dark (port of Equicord's ClientTheme)",
+    "format": "js",
+    "url": "client-theme.js",
+    "sha256": "3984e24540daede0f32143ed9e0ab1212c832ea0db137372f2ab19cc702b69ef"
+  },
+  {
+    "name": "collapsible-ui",
+    "description": "Collapses the channel list down to the server rail with Ctrl+Alt+B or /collapse (port of Equicord's CollapsibleUI)",
+    "format": "js",
+    "url": "collapsible-ui.js",
+    "sha256": "9a9df6ba01dac83db2164283d5bfaecf5eed10089986855bf8fe51e1bb00e471"
+  },
+  {
+    "name": "copy-file-contents",
+    "description": "Adds \"Copy File Contents\" to the menu of messages with a text attachment: copies the file's text (port of Equicord's CopyFileContents)",
+    "format": "js",
+    "url": "copy-file-contents.js",
+    "sha256": "2cbdfa013889864b56e380c3ac80758143a3d5bf0f1815522de6d1f367286781"
+  },
+  {
+    "name": "copy-user-links",
+    "description": "Copy a person's @mention or profile link from the user menu (desktop) or from a message's menu (ports of Equicord's CopyUserMention and CopyUserURLs)",
+    "format": "js",
+    "url": "copy-user-links.js",
+    "sha256": "8f42dda12f75b3ed873ef66d2f6b334d313e7597d1f040ae7b78ef11e1716a41"
+  },
+  {
+    "name": "custom-commands",
+    "description": "Define your own slash commands that send canned text or reply only to you, one \"name = response\" per line in the plugin's settings (port of Equicord's CustomCommands)",
+    "format": "js",
+    "url": "custom-commands.js",
+    "sha256": "76876ef01f52517401d75788bd539857087f41eca115cf1ec012c7c8a06b3bbc"
+  },
+  {
+    "name": "custom-user-colors",
+    "description": "Pick a color for chosen users, shown by tinting their messages or a dot after their name; /usercolor sets one (port of Equicord's CustomUserColors)",
+    "format": "js",
+    "url": "custom-user-colors.js",
+    "sha256": "97dbbec4e7f5c42ceba930184f1d0a4790dd9d767aba340b7911ed07f57c15b5"
+  },
+  {
+    "name": "disable-call-idle",
+    "description": "Stops Discord kicking you from a DM call after 3 minutes alone and moving you to the AFK channel (port of Equicord's DisableCallIdle)",
+    "format": "js",
+    "url": "disable-call-idle.js",
+    "sha256": "19134ce2735f76258e2aeecdca19f31006258f5cd734f3a52d9ade0e1cb22e0e"
+  },
+  {
+    "name": "duplicate-category",
+    "description": "Adds \"Duplicate Category\" to a category's menu: creates a new category with the same permission overwrites (port of Equicord's DuplicateCategory, desktop)",
+    "format": "js",
+    "url": "duplicate-category.js",
+    "sha256": "cd89c156e2e35514a454ead5f2a867dbd8e4e20d1571410b8ec18a272e547066"
+  },
+  {
+    "name": "eq-add-attachments",
+    "description": "Allows you to add new attachments while editing messages (Equicord AddAttachments, some features missing)",
+    "format": "js",
+    "url": "eq-add-attachments.js",
+    "sha256": "5f9b56c29500fc19e2f8d389edec01e955105c1a57be905b760162e2770ab247",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-animalese",
+    "description": "Plays animal crossing animalese for every message sent (they yap a lot) (Equicord Animalese, some features missing)",
+    "format": "js",
+    "url": "eq-animalese.js",
+    "sha256": "14e9b319a2b898af962c0a525ce0d70e006e950156cc4d9b686aecfd54036117",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-anonymise-file-names",
+    "description": "Anonymise uploaded file names (Equicord AnonymiseFileNames, some features missing)",
+    "format": "js",
+    "url": "eq-anonymise-file-names.js",
+    "sha256": "6ebd99a7544d4dcdb8d286476e243e3cde36676fc948fd2c0a142ae296f8e943",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-at-someone",
+    "description": "Mention someone randomly (Equicord AtSomeone, some features missing)",
+    "format": "js",
+    "url": "eq-at-someone.js",
+    "sha256": "73229de63403a7c87c67288b34b4ea8fe24f51c565f390b24dd9b02472cdf49e",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-better-backreading",
+    "description": "Improve backreading with earlier message loading and less rubberbanding. (Equicord BetterBackreading, some features missing)",
+    "format": "js",
+    "url": "eq-better-backreading.js",
+    "sha256": "29741fe25b523edb66a213b04f1e5fb07b1cb6fc0fa0834400362447cd37415c",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-better-commands",
+    "description": "Enhances the command system with miscellaneous improvements. (Equicord BetterCommands, some features missing)",
+    "format": "js",
+    "url": "eq-better-commands.js",
+    "sha256": "a54780b655a83abef83d82a6e2ba82d5e82f98f944aa987321251640029683c6",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-better-mutual-servers",
+    "description": "Shows roles and join dates in the Mutual Servers list. (Equicord BetterMutualServers, some features missing)",
+    "format": "js",
+    "url": "eq-better-mutual-servers.js",
+    "sha256": "2a28ff977e0a68a71a97d82ad571f97339dac58ad7255e0ab3ab001cb2dcb89c",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-bigger-stream-preview",
+    "description": "This plugin allows you to enlarge stream previews (Equicord BiggerStreamPreview, some features missing)",
+    "format": "js",
+    "url": "eq-bigger-stream-preview.js",
+    "sha256": "515b56d601642a7531fc8b536826f386fdec9642bb342097a22243e6f47e0120",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-bypass-status",
+    "description": "Still get notifications from specific sources when in do not disturb mode. Right-click on users/channels/guilds to set them to bypass do not disturb mode. (Equicord BypassStatus)",
+    "format": "js",
+    "url": "eq-bypass-status.js",
+    "sha256": "34b452790c40b28358f9189aa1ca612656e45bfce69179ed420d19742627d3c5"
+  },
+  {
+    "name": "eq-call-timer",
+    "description": "Add call timers for all users in voice channels and in the connection status. (Equicord CallTimer, some features missing)",
+    "format": "js",
+    "url": "eq-call-timer.js",
+    "sha256": "61d16121b4f71badef48e7bb47021ce365db29b876b7253e0eab7e0f3d70d889",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-channel-tabs",
+    "description": "Group your commonly visited channels in tabs, like a browser (Equicord ChannelTabs, some features missing)",
+    "format": "js",
+    "url": "eq-channel-tabs.js",
+    "sha256": "9ee3ea206fd40b5e7a71955bf72f3cf7244b0d21c17b266ed35414310d14dbac",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-clean-channel-name",
+    "description": "Remove emoji and decoration from channel names. Reverts to the original while you're editing the channel. (Equicord CleanChannelName, some features missing)",
+    "format": "js",
+    "url": "eq-clean-channel-name.js",
+    "sha256": "e153c774dffe29c41f15fad41c20e15969f147e8127e1383b1ebe052218c74f7",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-clear-ur-ls",
+    "description": "Automatically removes tracking elements from URLs you send (Equicord ClearURLs, some features missing)",
+    "format": "js",
+    "url": "eq-clear-ur-ls.js",
+    "sha256": "7257d8b8ae6d9c0cf0e80535763c4395095767487de6aef8f36c09d091f2356a",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-copy-profile-colors",
+    "description": "A plugin to copy people's profile gradient colors to clipboard. (Equicord CopyProfileColors, some features missing)",
+    "format": "js",
+    "url": "eq-copy-profile-colors.js",
+    "sha256": "0a5f6bdc2cf6523a9c5610d4edda8cb0d3c47e3c34e72a97a0edf0b649a55dd5",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-copy-user-mention",
+    "description": "Adds a button to copy user's mention on the user context menu, works best with ValidUser. (Equicord CopyUserMention)",
+    "format": "js",
+    "url": "eq-copy-user-mention.js",
+    "sha256": "4930c5759a80b2f5a2a565c143146a35ea265e2fda557ecd21f91d3a6c1c58e0"
+  },
+  {
+    "name": "eq-copy-user-ur-ls",
+    "description": "Adds a 'Copy User URL' option to the user context menu. (Equicord CopyUserURLs)",
+    "format": "js",
+    "url": "eq-copy-user-ur-ls.js",
+    "sha256": "3343df89ea4ec55a193a635ea43dd7ebe124c33f59c969aa64eb47c1e13e409b"
+  },
+  {
+    "name": "eq-decor",
+    "description": "Create and use your own custom avatar decorations, or pick your favorite from the presets. (Equicord Decor, some features missing)",
+    "format": "js",
+    "url": "eq-decor.js",
+    "sha256": "a1dec3443a9db3f6fd62812b12a53772c15cf237cb6be3b40d4b7ed930d0a925",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-download-all-attachments",
+    "description": "Adds a popover button to download all attachments in a message at once. (Equicord DownloadAllAttachments)",
+    "format": "js",
+    "url": "eq-download-all-attachments.js",
+    "sha256": "53bb82ae69680d11fd8ca6574df232c47227fbf03b3ab5de5a773cd486d920f3"
+  },
+  {
+    "name": "eq-edit-users",
+    "description": "Customize how users appear in your Discord client. (Equicord EditUsers, some features missing)",
+    "format": "js",
+    "url": "eq-edit-users.js",
+    "sha256": "ce054c211b9d63fd93530b4126be013819a6b4508717ec0c877c0a47cdf92994",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-equi-tweaks",
+    "description": "A collection of small tweaks and fixes for Discord. (Equicord EquiTweaks, some features missing)",
+    "format": "js",
+    "url": "eq-equi-tweaks.js",
+    "sha256": "ecce71ccdb2f8bf10619d12ec75c3167d2e827a9d558b2eb9b4f4a7b1f05f9ae",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-equicord-helper",
+    "description": "Used to provide support and fix discord caused crashes. (Equicord EquicordHelper, some features missing)",
+    "format": "js",
+    "url": "eq-equicord-helper.js",
+    "sha256": "650a557c9c0b5e4e5017141df61820fd9a8910ea3fec5d8519b7f5b469a6ae70",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-export-messages",
+    "description": "Allows you to export any message to a file (Equicord ExportMessages, some features missing)",
+    "format": "js",
+    "url": "eq-export-messages.js",
+    "sha256": "6eb4cb0ce4a54577cf5aae6dc2464052d734fa21f6aeca972bc540af565badaf",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-fake-nitro",
+    "description": "Allows you to send fake emojis/stickers, use nitro themes, and stream in nitro quality (Equicord FakeNitro, some features missing)",
+    "format": "js",
+    "url": "eq-fake-nitro.js",
+    "sha256": "fdf5f6d22eaba3152e2d08526eadf1d556ee70a94208e861d69932851514778c",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-fav-emoji-first",
+    "description": "Puts your favorite emoji first in the emoji autocomplete and also has emoji alias. (Equicord FavoriteEmojiFirst, some features missing)",
+    "format": "js",
+    "url": "eq-fav-emoji-first.js",
+    "sha256": "bcbfd222129cb83ea644e3a434576ef3c2e3394f6d3f879fbf1579f2b66858c7",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-file-upload",
+    "description": "Upload files to hosting services like Zipline, Nest, S3, and WebDAV (Equicord FileUpload, some features missing)",
+    "format": "js",
+    "url": "eq-file-upload.js",
+    "sha256": "6c0d1df1332208e32e662f7640403d9bddd3d07c5118a23a99a20d6b4016d177",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-find-reply",
+    "description": "Jumps to the earliest reply to a message in a channel (lets you follow past conversations more easily). (Equicord FindReply)",
+    "format": "js",
+    "url": "eq-find-reply.js",
+    "sha256": "27488a5236d75ba64bf6020645fac74e0c63fe60a697c655b6fdc3cd8b98f05d"
+  },
+  {
+    "name": "eq-follow-voice-user",
+    "description": "Follow a friend in voice chat. (Equicord FollowVoiceUser)",
+    "format": "js",
+    "url": "eq-follow-voice-user.js",
+    "sha256": "87006d596eb3c58d24759859de0e63a6bf0a39d13bf72ed2931231b9f56450f0"
+  },
+  {
+    "name": "eq-friend-tags",
+    "description": "Allows you to filter by custom tags in the quick switcher by starting a search with & (Equicord FriendTags, some features missing)",
+    "format": "js",
+    "url": "eq-friend-tags.js",
+    "sha256": "149831acc0bda9190d1cc322047650c6d1bfaff2031c18c511cdc30bdbd74052",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-friendship-ranks",
+    "description": "Adds badges showcasing how long you have been friends with a user for (Equicord FriendshipRanks)",
+    "format": "js",
+    "url": "eq-friendship-ranks.js",
+    "sha256": "d723aec6454a039adb74bbbb7e6b28683e3e232a2a3aed12e78c766bdbda9caf"
+  },
+  {
+    "name": "eq-ghosted",
+    "description": "A cute ghost will appear if you don't answer their DMs (Equicord Ghosted, some features missing)",
+    "format": "js",
+    "url": "eq-ghosted.js",
+    "sha256": "7a56b2c40f7bbaafd3a8fd745c9a8da7359e9de55a0a5c969b483277c7665bb0",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-gif-maker",
+    "description": "Create and caption GIFs from any media in chat or the GIF picker. (Equicord GifMaker, some features missing)",
+    "format": "js",
+    "url": "eq-gif-maker.js",
+    "sha256": "2ef3e26d04e1672940366cce21b3e25195908d5eb911e52f1d436839af5eeb96",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-google-that",
+    "description": "Adds a command to send a internet search link (Equicord GoogleThat)",
+    "format": "js",
+    "url": "eq-google-that.js",
+    "sha256": "6803b04e1c2b4fc299aa38157c9e2d507a03b70edc583ed672dccabc79442420"
+  },
+  {
+    "name": "eq-guild-picker-dumper",
+    "description": "Context menu to dump and download a server's emojis and stickers. (Equicord GuildPickerDumper, some features missing)",
+    "format": "js",
+    "url": "eq-guild-picker-dumper.js",
+    "sha256": "65de2ed701846a3998c88927be687036298132fa2b863ea08449409765163446",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-hide-attachments",
+    "description": "Hide attachments and embeds for individual messages via hover button (Equicord HideMedia, some features missing)",
+    "format": "js",
+    "url": "eq-hide-attachments.js",
+    "sha256": "208a95d7b0d13ee339d250200a732cce1373313222ee21aa1f0570169baf7bcf",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-hide-messages",
+    "description": "Temporarily hide messages and DMs until you restart. (Equicord HideMessages, some features missing)",
+    "format": "js",
+    "url": "eq-hide-messages.js",
+    "sha256": "5e1663eaffc9d4ba4b5b7f1fd07d21fc9a80fe412370fe8b5c3aff983a0ae902",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-hide-servers",
+    "description": "Allows you to hide servers from the guild list and quick switcher by right clicking them (Equicord HideServers, some features missing)",
+    "format": "js",
+    "url": "eq-hide-servers.js",
+    "sha256": "8284545b6fd1bc7b59897e34ceff2c631fa8a0072f4972bf31e800534cb25019",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-husk",
+    "description": "Adds Husk button (check settings to change used emoji) (Equicord Husk)",
+    "format": "js",
+    "url": "eq-husk.js",
+    "sha256": "b35485421f9f67eaf3a4170549c3c2d8cf6c504eb0698098d4b86da90e85b56f"
+  },
+  {
+    "name": "eq-i-remember-you",
+    "description": "Locally saves everyone you've been communicating with (including servers), in case of lose (Equicord IRememberYou)",
+    "format": "js",
+    "url": "eq-i-remember-you.js",
+    "sha256": "557d3eab90e418cc0e549f2f544517a65de6926f2b413575488e8147ec1cc729"
+  },
+  {
+    "name": "eq-ignore-calls",
+    "description": "Allows you to ignore calls from specific users or dm groups. (Equicord IgnoreCalls, some features missing)",
+    "format": "js",
+    "url": "eq-ignore-calls.js",
+    "sha256": "758859423d54d23e54d89ca6bb5c56f0a23b76d540a3f12b2e995860787cf4cd",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-in-role",
+    "description": "Know who is in a role with the role context menu or /inrole command (read plugin info!) (Equicord InRole, some features missing)",
+    "format": "js",
+    "url": "eq-in-role.js",
+    "sha256": "a37e09634a55fc650bb4b059a276752b169e37f008bf5b05fb7ccb3776d64a55",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-ingtoninator",
+    "description": "Suffixes 'ington' to a random word in your message (Equicord Ingtoninator)",
+    "format": "js",
+    "url": "eq-ingtoninator.js",
+    "sha256": "541e97b47b2b0f66d1f00a47d5ec8199954d11664b95c85c076f6b82d2a4bae7"
+  },
+  {
+    "name": "eq-instant-screenshare",
+    "description": "Instantly screenshare when joining a voice channel with support for desktop sources, windows, and video input devices (cameras, capture cards) (Equicord InstantScreenshare, some features missing)",
+    "format": "js",
+    "url": "eq-instant-screenshare.js",
+    "sha256": "ec81b1720b5b661f7261784f0b18f095b499fbe3ddfe4038835fae0d9bb89031",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-invisible-chat",
+    "description": "Encrypt your Messages in a non-suspicious way! (Equicord InvisibleChat, some features missing)",
+    "format": "js",
+    "url": "eq-invisible-chat.js",
+    "sha256": "287c039cab4349d6b29c4a2077a68ae1faafd4db8e2690b94d3edf6a4daa0008",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-jump-to",
+    "description": "Adds context menu options to jump to the start or bottom of a channel/DM. (Equicord JumpTo, some features missing)",
+    "format": "js",
+    "url": "eq-jump-to.js",
+    "sha256": "98e263d4598bf39c7c96e2f4f52974513e7dd55ec7793af762352d3fe7583523",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-keep-current-channel",
+    "description": "Attempt to navigate to the channel you were in before switching accounts or loading Discord. (Equicord KeepCurrentChannel, some features missing)",
+    "format": "js",
+    "url": "eq-keep-current-channel.js",
+    "sha256": "eec6c630c113cccd4ce86010ded4a8034b0cc163226d278298bb7254c8610e28",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-keyword-notify",
+    "description": "Sends a notification if a given message matches certain keywords or regexes (Equicord KeywordNotify, some features missing)",
+    "format": "js",
+    "url": "eq-keyword-notify.js",
+    "sha256": "27e8fdaf70255880421bc8a79f4994cae27ca00fb63009e64bb63c77aa77c48e",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-last-active",
+    "description": "A plugin to jump to last active message from yourself or another user in a channel/server. (Equicord LastActive)",
+    "format": "js",
+    "url": "eq-last-active.js",
+    "sha256": "386af50d6923186cf3c920ef5f176ee513e47bd4d3530f257b45f188f76e6d77"
+  },
+  {
+    "name": "eq-message-burst",
+    "description": "Merges messages sent within a time period with your previous sent message if no one else sends a message before you. (Equicord MessageBurst)",
+    "format": "js",
+    "url": "eq-message-burst.js",
+    "sha256": "c43dcbf29fca0608c87b0b8c2325f9ba7cd7e93ac65004dec442247b30d93f05"
+  },
+  {
+    "name": "eq-message-fetch-timer",
+    "description": "Shows how long it took to fetch messages for the current channel (Equicord MessageFetchTimer, some features missing)",
+    "format": "js",
+    "url": "eq-message-fetch-timer.js",
+    "sha256": "a759998e7172ce1e4610ff793bda174465b27ac9d8c38569f8671e250ab2f62b",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-message-link-embeds",
+    "description": "Adds a preview to messages that link another message (Equicord MessageLinkEmbeds, some features missing)",
+    "format": "js",
+    "url": "eq-message-link-embeds.js",
+    "sha256": "d304fea8f6e6fe4e9ad500fb28824472b89bb7f37727a05cbaec44419f8ac882",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-message-logger",
+    "description": "Temporarily logs deleted and edited messages. (Equicord MessageLogger, some features missing)",
+    "format": "js",
+    "url": "eq-message-logger.js",
+    "sha256": "f2f61565a1cad8195c9f2312cacd65ec6e4495d798d7aa4dd185e9ba263ebde4",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-message-logger-enhanced",
+    "description": "Improves MessageLogger with edited message history, ghost ping detection and more (Equicord MessageLoggerEnhanced, some features missing)",
+    "format": "js",
+    "url": "eq-message-logger-enhanced.js",
+    "sha256": "2f3f9f698b98ecf5754be10548a1710bfbd5740abb6430862a3c7567d3c3e60e",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-message-peek",
+    "description": "Shows the last message preview and timestamp in the Direct Messages list. (Equicord MessagePeek, some features missing)",
+    "format": "js",
+    "url": "eq-message-peek.js",
+    "sha256": "6d53cdac21a01b996275112c2dd6e3e39eccd12c0df6687497780631311930e6",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-more-user-tags",
+    "description": "Adds tags for webhooks and moderative roles (owner, admin, etc.) (Equicord MoreUserTags, some features missing)",
+    "format": "js",
+    "url": "eq-more-user-tags.js",
+    "sha256": "84412a78248ea221344cc643d42212d753343d54ce1b79bcfe739fe29a4b4a6c",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-moyai",
+    "description": "Plays a 🗿 sound effect whenever a moyai emoji is sent, reacted, or used as a voice effect in your current channel. (Equicord Moyai, some features missing)",
+    "format": "js",
+    "url": "eq-moyai.js",
+    "sha256": "f1fde218b7f808836af8529d6d06ac05911b28b86909beb8b62e93960481cf56",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-new-guild-settings",
+    "description": "Automatically mute new servers and change various other settings upon joining (Equicord NewGuildSettings, some features missing)",
+    "format": "js",
+    "url": "eq-new-guild-settings.js",
+    "sha256": "fcdacef8ce806e4e3f15487d20fe0984318788fcb81c4303d1c5048eb34946fb",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-no-nitro-upsell",
+    "description": "Removes all of Discord's nitro upsells by tricking the client into thinking you have nitro. (Equicord NoNitroUpsell)",
+    "format": "js",
+    "url": "eq-no-nitro-upsell.js",
+    "sha256": "2c0c5eae06bffe451c81051403eca336e051114895cba75bc9a03a1174517649"
+  },
+  {
+    "name": "eq-orbolay-bridge",
+    "description": "Bridge plugin to connect Orbolay to Discord (Equicord OrbolayBridge, some features missing)",
+    "format": "js",
+    "url": "eq-orbolay-bridge.js",
+    "sha256": "6b2e9f71886811490d632b292e8535c86b0ecaf2998c0f4a520438f44f43bfe5",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-petpet",
+    "description": "Adds a /petpet slash command to create headpet gifs from any image (Equicord PetPet)",
+    "format": "js",
+    "url": "eq-petpet.js",
+    "sha256": "3db9694a19f69ff3d9c2340d9d2785fa6db5aa802082798e9112df462c616705"
+  },
+  {
+    "name": "eq-pin-dms",
+    "description": "Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pins, right click DMs (Equicord PinDMs, some features missing)",
+    "format": "js",
+    "url": "eq-pin-dms.js",
+    "sha256": "fb65db8bb9d5ce4d9a4814f44ccf6896aee6150a80082f0470e81ea173aa41e7",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-ping-notifications",
+    "description": "Customizable notifications with improved mention formatting (Equicord PingNotifications)",
+    "format": "js",
+    "url": "eq-ping-notifications.js",
+    "sha256": "b3cf50865d483978d4bd70262b64929d7cdb7ab29b1a728981e023ae6af3194f"
+  },
+  {
+    "name": "eq-platform-indicators",
+    "description": "Adds platform indicators (Desktop, Mobile, Web...) to users (Equicord PlatformIndicators, some features missing)",
+    "format": "js",
+    "url": "eq-platform-indicators.js",
+    "sha256": "53cf84c733ff334994011fc87c9fc37a385bd8a7d07e5865db890f7fb8a1c90d",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-polish-wording",
+    "description": "Tweaks your messages to make them look nicer and have better grammar. See settings (Equicord PolishWording)",
+    "format": "js",
+    "url": "eq-polish-wording.js",
+    "sha256": "27adb4616616a83bcdb1ed904deafb9593eaa007ff75a0d5dce3124559ba4cfd"
+  },
+  {
+    "name": "eq-preview-message",
+    "description": "Lets you preview your message before sending it. (Equicord PreviewMessage, some features missing)",
+    "format": "js",
+    "url": "eq-preview-message.js",
+    "sha256": "e0da6bfd809760ca2ce2348552db0442d80b51c29cc712868c51d83ad503ebae",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-questify",
+    "description": "Enhance specific Quest features, disable annoyances, or completely remove Quests. (Equicord Questify, some features missing)",
+    "format": "js",
+    "url": "eq-questify.js",
+    "sha256": "2a0d5cd4a9fc9a26a027f61a353bb9edfafe162f3efab31572bc8884880dbfc9",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-quick-mention",
+    "description": "Adds a quick mention button to the message actions bar (Equicord QuickMention)",
+    "format": "js",
+    "url": "eq-quick-mention.js",
+    "sha256": "d176baf6d645ed8e487e4f6ff179bae9f2d735723d966db407a3e3fc45675f74"
+  },
+  {
+    "name": "eq-quoter",
+    "description": "Adds the ability to create an inspirational quote image from a message. (Equicord Quoter)",
+    "format": "js",
+    "url": "eq-quoter.js",
+    "sha256": "0fb8e694007e98bee99ae8e343e046a88362ae68a17a777aba845def93639844"
+  },
+  {
+    "name": "eq-random-voice",
+    "description": "Adds a button near mute to join a random voice channel. (Equicord RandomVoice)",
+    "format": "js",
+    "url": "eq-random-voice.js",
+    "sha256": "51fbd45454afbb613bf277d25032d46a8b483c6bca2fbc1cefe8e79670167be9"
+  },
+  {
+    "name": "eq-reaction-timestamps",
+    "description": "Shows each reaction time in the reaction popout. (Equicord ReactionTimestamps, some features missing)",
+    "format": "js",
+    "url": "eq-reaction-timestamps.js",
+    "sha256": "884edc0edd2c78eb9fba343cb8b39c69bcf326831443e7631e1f306e2ed944ac",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-relationship-notifier",
+    "description": "Notifies you when a friend, group chat, or server removes you. (Equicord RelationshipNotifier, some features missing)",
+    "format": "js",
+    "url": "eq-relationship-notifier.js",
+    "sha256": "b538708cfef0d0e68c197175ea39064a9588800609aa194a3fd0f461f384f748",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-remix",
+    "description": "Revives Remix and brings it to Desktop (Equicord RemixRevived, some features missing)",
+    "format": "js",
+    "url": "eq-remix.js",
+    "sha256": "662f41028b0d286d233982e53dd7db62111aa61143326bc60b32bd81fcad9dac",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-review-db",
+    "description": "Review other users (Adds a new settings to profiles) (Equicord ReviewDB, some features missing)",
+    "format": "js",
+    "url": "eq-review-db.js",
+    "sha256": "8d7277ff6408caefc14a00ff3760d0cb8c2fc6fd5a2fd800d7518f2a2255b32a",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-save-favorite-gi-fs",
+    "description": "Export favorited GIF urls (Equicord SaveFavoriteGIFs, some features missing)",
+    "format": "js",
+    "url": "eq-save-favorite-gi-fs.js",
+    "sha256": "de095a24ce8559f08e62a7708b34a2744d51d3dc41c0a0a070dc8f7219e1b7d7",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-scheduled-messages",
+    "description": "Schedule messages to be sent at a specific time or after a delay. (Equicord ScheduledMessages, some features missing)",
+    "format": "js",
+    "url": "eq-scheduled-messages.js",
+    "sha256": "96c249dce1efb5578687419a211eeeeaf6a1f77e7b7470a807ea47a63501e388",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-send-timestamps",
+    "description": "Send timestamps easily via chat box button & text shortcuts. Read the extended description! (Equicord SendTimestamps, some features missing)",
+    "format": "js",
+    "url": "eq-send-timestamps.js",
+    "sha256": "5bb71727c4e999a7892f59a44a31cfbd40b8625e2aabc6913979eb913f2eccde",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-server-info",
+    "description": "Allows you to view info about a server (Equicord ServerInfo, some features missing)",
+    "format": "js",
+    "url": "eq-server-info.js",
+    "sha256": "b17872ad64d0cf42e5c2b8f0bb81130f2ece98fbec1459a1321b74f5a9e48864",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-show-badges-in-chat",
+    "description": "Shows the message author's badges beside their name in chat. (Equicord ShowBadgesInChat)",
+    "format": "js",
+    "url": "eq-show-badges-in-chat.js",
+    "sha256": "7aa41176692aa6268d337ec5d4767e31266817889d28c6a4ae37ddc2807b50b2"
+  },
+  {
+    "name": "eq-show-me-your-name",
+    "description": "Display any permutation of custom nicknames, friend nicknames, server nicknames, display names, and usernames in chat. (Equicord ShowMeYourName, some features missing)",
+    "format": "js",
+    "url": "eq-show-me-your-name.js",
+    "sha256": "a92ce664d66b4d2e92c856aa57c79c6742f66149037bd1ba3a9ef2a4e764064d",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-show-roles-in-chat",
+    "description": "Shows a user's highest role next to their name in chat messages. Hide/show specific roles in their context menu (right-click). (Equicord ShowRolesInChat, some features missing)",
+    "format": "js",
+    "url": "eq-show-roles-in-chat.js",
+    "sha256": "2502b5c9a28bca7efa9d6e97e03718fde04f4f9fc083997ed3a932e95dfda1bf",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-sidebar-chat",
+    "description": "Open a channel or DM as a sidebar or a popout. (Equicord SidebarChat, some features missing)",
+    "format": "js",
+    "url": "eq-sidebar-chat.js",
+    "sha256": "8f4d0d721f8a8bfc9f040837b59342259396b643d890881a0cc7d7e934e98c6e",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-silent-typing",
+    "description": "Hide that you are typing (Equicord SilentTyping, some features missing)",
+    "format": "js",
+    "url": "eq-silent-typing.js",
+    "sha256": "afc075bddfce3d01a5248647c058166a885ddc1ac2b32ada917cc89369e47ea9",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-song-spotlight",
+    "description": "Show off songs on your profile (Equicord SongSpotlight, some features missing)",
+    "format": "js",
+    "url": "eq-song-spotlight.js",
+    "sha256": "27a01a2ed37a546f4860ef3c38b7975ce6fd3ee42edba52421f04f822bb35a94",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-split-large-messages",
+    "description": "Splits oversized messages into Discord-sized chunks before sending. (Equicord SplitLargeMessages, some features missing)",
+    "format": "js",
+    "url": "eq-split-large-messages.js",
+    "sha256": "09b04bf2d93ebecb313b00bb45b76a16cd23a40172e7752ea0bf2ca7d7627715",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-spotify-share-commands",
+    "description": "Share your current Spotify track, album or artist via slash command (/track, /album, /artist) (Equicord SpotifyShareCommands)",
+    "format": "js",
+    "url": "eq-spotify-share-commands.js",
+    "sha256": "111723b0f4b07ef4da682a61b40dabf516cf4f4dfb8a386d83d50ae241d12fe1"
+  },
+  {
+    "name": "eq-status-while-active",
+    "description": "Automatically updates your online status when in a voice channel. (Equicord StatusWhileActive, some features missing)",
+    "format": "js",
+    "url": "eq-status-while-active.js",
+    "sha256": "f33714d6554d9f610a1249ad3ea212a0a8825bf174e4337cc4d66ac039f7efc1",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-streaks",
+    "description": "Shows a streak next to a user when you exchange DMs with them on consecutive days. (Equicord Streaks)",
+    "format": "js",
+    "url": "eq-streaks.js",
+    "sha256": "a1b74f6808612d351de050b0ff47c7578fd809cc7c8307b2c0f969c0e72c2a71"
+  },
+  {
+    "name": "eq-text-replace",
+    "description": "Replace text in your messages. You can find pre-made rules in the #textreplace-rules channel in Vencord's Server (Equicord TextReplace, some features missing)",
+    "format": "js",
+    "url": "eq-text-replace.js",
+    "sha256": "8c88a8b87f04bb95a0e586f77861f70bafb06a6c00ce3170c2d1c01f4e84c332",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-tidal-embeds",
+    "description": "Embeds TIDAL songs to make them playable in Discord. (Equicord TidalEmbeds, some features missing)",
+    "format": "js",
+    "url": "eq-tidal-embeds.js",
+    "sha256": "e29b21011fd8bde414922756ab561afd01ee29906d4f39909ae5e59d5e7280ba",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-timezones",
+    "description": "Shows the local time of users in profiles and message headers (Equicord Timezones, some features missing)",
+    "format": "js",
+    "url": "eq-timezones.js",
+    "sha256": "11d4c6f95346a3dab674293208abd782acd5b3324951d9959f4183988995a92a",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-toast-notifications",
+    "description": "Show a pop-up toast notification, configurable for DMs, group, friends, or guild channels. (Equicord ToastNotifications)",
+    "format": "js",
+    "url": "eq-toast-notifications.js",
+    "sha256": "ffd07e8de8d66dd3766e137c4475596609a73c3f463a9e247c4d162f033a8d7d"
+  },
+  {
+    "name": "eq-translate",
+    "description": "Translate messages with Google Translate, DeepL or Kagi. (Equicord Translate)",
+    "format": "js",
+    "url": "eq-translate.js",
+    "sha256": "dd0dfc3db8dc0a55f5ee1e5676d604a31ead02efc57dde2e7166060378966bf9"
+  },
+  {
+    "name": "eq-translate-plus",
+    "description": "Vencord's translate plugin but with support for artistic languages! (Equicord Translate+)",
+    "format": "js",
+    "url": "eq-translate-plus.js",
+    "sha256": "1c58bd48eda2d3cb4275f173b35fe80d72f54afd3db3b7a377536c0314a5a11b"
+  },
+  {
+    "name": "eq-trivia-ai",
+    "description": "A plugin that helps you answer trivia questions using AI. (Equicord TriviaAI)",
+    "format": "js",
+    "url": "eq-trivia-ai.js",
+    "sha256": "29f3ba5563f304295a6766a2f40313033503e0c67cd436e5a93c6f293cb4d7c3"
+  },
+  {
+    "name": "eq-unindent",
+    "description": "Trims leading indentation from codeblocks (Equicord Unindent, some features missing)",
+    "format": "js",
+    "url": "eq-unindent.js",
+    "sha256": "4ec886a4ec00b49e1b535b7bccba437ac3831c9dba30b15ac521a1d9aa997904",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-user-voice-show",
+    "description": "Shows an indicator when a user is in a Voice Channel (Equicord UserVoiceShow, some features missing)",
+    "format": "js",
+    "url": "eq-user-voice-show.js",
+    "sha256": "0fae11144bf5f24e966e9041caaf0b447db01fdedf8cf7f389a47d0663009a7d",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-userpfp",
+    "description": "Allows you to set local static or animated avatars for yourself and other users (Equicord UserPFP, some features missing)",
+    "format": "js",
+    "url": "eq-userpfp.js",
+    "sha256": "b40965daeadc3714c4804bb11f30c7f99fee81b2a6ed8b4a54db6ae8aff248c9",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-vc-narrator",
+    "description": "Announces when users join, leave, or move voice channels via narrator (Equicord VcNarrator, some features missing)",
+    "format": "js",
+    "url": "eq-vc-narrator.js",
+    "sha256": "36fadb58f1aa53c5578b2655ed8e9941d5257d33af67a501eb7e93a1c1d08c9d",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-view-icons",
+    "description": "Makes avatars and banners in user profiles clickable, adds View Icon/Banner/Avatar Decoration entries in the user, server and group channel context menu. (Equicord ViewIcons, some features missing)",
+    "format": "js",
+    "url": "eq-view-icons.js",
+    "sha256": "6c537a32b457f980c3978703ec00b8623fbbd75d287f50915993e78071714844",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-view-raw",
+    "description": "Copy and view the raw content/data of any message, channel or guild (Equicord ViewRaw, some features missing)",
+    "format": "js",
+    "url": "eq-view-raw.js",
+    "sha256": "3b8fe9b5bba2dc9c7ad000d89db37b80b36b7e48dc5a4488957d824482b08c5d",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-voice-chat-utils",
+    "description": "This plugin allows you to perform multiple actions on an entire channel (move, mute, disconnect, etc.) (originally by dutake) (Equicord VoiceChatUtilities)",
+    "format": "js",
+    "url": "eq-voice-chat-utils.js",
+    "sha256": "e2d50d32ced1ccbe8fac020b21f94e65667a3ea63fd3a072c14b5be3b9f244ce"
+  },
+  {
+    "name": "eq-voice-join-messages",
+    "description": "Recieve client-side ephemeral messages when your friends join voice channels (Equicord VoiceJoinMessages)",
+    "format": "js",
+    "url": "eq-voice-join-messages.js",
+    "sha256": "54099b169e383f1831389a9733cebcc5e1c68c0559fbcc761a0279c7e2b28024"
+  },
+  {
+    "name": "eq-voice-rejoin",
+    "description": "Rejoins DM/Server call automatically when restarting Discord. (Equicord VoiceRejoin)",
+    "format": "js",
+    "url": "eq-voice-rejoin.js",
+    "sha256": "d75a7937dbf625733a1cc7b800944f8ef3e758d3f6067f608092549bbda37617"
+  },
+  {
+    "name": "eq-voice-stats",
+    "description": "Shows how long you've spent in voice with each user in their profile (Equicord VoiceStats)",
+    "format": "js",
+    "url": "eq-voice-stats.js",
+    "sha256": "d22b4aa8d4a4a58f2e0bcd289214fca412f4d8828b454c53f46fc4c739fb2c77"
+  },
+  {
+    "name": "eq-wait-for-slot",
+    "description": "Automatically join a full voice channel when a slot opens. (Equicord WaitForSlot, some features missing)",
+    "format": "js",
+    "url": "eq-wait-for-slot.js",
+    "sha256": "72df644a0e670334b2696f252a0e0fae69d5cffc3c9d2d34d1c0e9ca48e258bb",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-whitelisted-emojis",
+    "description": "Adds the ability to disable all message emojis except for a whitelisted set. (Equicord WhitelistedEmojis, some features missing)",
+    "format": "js",
+    "url": "eq-whitelisted-emojis.js",
+    "sha256": "dd3f60e3d79512b40efe9d91a8cc2639e30087e83189f236629eb9ad5d40a7ac",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "eq-xs-overlay",
+    "description": "Forwards discord notifications to XSOverlay, for easy viewing in VR (Equicord XSOverlay, some features missing)",
+    "format": "js",
+    "url": "eq-xs-overlay.js",
+    "sha256": "8b632639a5c2e5e76809e62f2c3d6b007dbaeea6d5f5580677487b26199db7e1",
+    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
+  },
+  {
+    "name": "font-loader",
+    "description": "Replaces Discord's fonts with any family installed on your system; /fonts lists them (port of Equicord's FontLoader)",
+    "format": "js",
+    "url": "font-loader.js",
+    "sha256": "3bff5defc86f819cad7373fd02a1bb30a842f69b7dbc43f07326fee8e4ca59d4"
+  },
+  {
+    "name": "friend-invites",
+    "description": "/friendinvite create, view and revoke lets you manage your friend invite links (port of Equicord's FriendInvites)",
+    "format": "js",
+    "url": "friend-invites.js",
+    "sha256": "86d272051b3d630f301ba725e09d32ec3c0c5a0799c6275b42a437870c5d687b"
+  },
+  {
+    "name": "hide-chat-buttons",
+    "description": "Hides Phoenix's gift button, call buttons and the Nitro, Shop and Quests rows, plus any view you name (port of Equicord's HideChatButtons)",
+    "format": "js",
+    "url": "hide-chat-buttons.js",
+    "sha256": "1344b109b40b0e3ed69d657ab4244ea2114395b4a73baf8bf7cc409e6d239c70"
+  },
+  {
+    "name": "hop-on",
+    "description": "Opens a configurable link whenever a message matching your regex arrives, like \"hop on fortnite\" launching the game (port of Equicord's HopOn, desktop)",
+    "format": "js",
+    "url": "hop-on.js",
+    "sha256": "2402529b8e8e97bd0148d949ebd07905211a6af677af61f18ab6ab645ab1f3e9"
+  },
+  {
+    "name": "invite-defaults",
+    "description": "Sets the duration, use limit and temporary-membership flag of every invite you create (port of Equicord's InviteDefaults)",
+    "format": "js",
+    "url": "invite-defaults.js",
+    "sha256": "b347aa4ebdfa09dd31eb90af61e329e44c53c74b1644f47154997e7e9b5cecbe"
+  },
+  {
+    "name": "irc-colors",
+    "description": "Gives every user their own color, like an IRC client, by tinting their messages or adding a colored dot after their name (port of Equicord's IrcColors)",
+    "format": "js",
+    "url": "irc-colors.js",
+    "sha256": "6366f8bcd4a13f739216a93013a8a73c309e99adbae55e317e23c1d08a0332da"
+  },
+  {
+    "name": "limitless-screenshare",
+    "description": "Unlocks Go Live's HD, 1080p, 1440p, Source and 60 FPS options without Nitro (port of Equicord's LimitlessScreenshare)",
+    "format": "js",
+    "url": "limitless-screenshare.js",
+    "sha256": "037dbd1dab0362a35aedae643c7a4f9ffe3bbc6ecc46d1357dab7c9e177fa6a6"
+  },
+  {
+    "name": "member-count",
+    "description": "Shows how many members a server has, and how many are online, in its tooltip in the server list (port of Equicord's MemberCount)",
+    "format": "js",
+    "url": "member-count.js",
+    "sha256": "b8907927a74fb3f5074a55c536e22f42b08717081b36df682f53100fc05d1fac"
+  },
+  {
+    "name": "message-colors",
+    "description": "Shows a colour swatch under messages that contain a hex colour like #FF0042 (port of Equicord's MessageColors)",
+    "format": "js",
+    "url": "message-colors.js",
+    "sha256": "ccd2ae8dc949b2cd1a9c58c5f908a53253fb5a51eb1706df1e2431a2e57607a3"
+  },
+  {
+    "name": "message-logger-plus",
+    "description": "Message Logger+: deleted messages stay on screen, edits keep their history, ghost pings are caught, and everything is written to the plugin's log file (port of Equicord's MessageLoggerEnhanced)",
+    "format": "js",
+    "url": "message-logger-plus.js",
+    "sha256": "c247dc488005c6e1a7f4de760706c3ed59971ce4252090ca0622da3c106358cb"
+  },
+  {
+    "name": "message-notifier",
+    "description": "Shows a notification when chosen people send a message in a channel you're not looking at (port of Equicord's MessageNotifier)",
+    "format": "js",
+    "url": "message-notifier.js",
+    "sha256": "46900435a93c5f55962b0858ce24ce8abe881a033285bfbd6be6b2d95933d5db"
+  },
+  {
+    "name": "more-commands",
+    "description": "Fun and useful text commands: /choose, /rolldice, /flipcoin, /ask, /randomnumber, /transform, /wordcount, /countdown, /lenny, /mock, /slap, /freaky, /morse, /uwuify, /echo (the offline commands of Equicord's MoreCommands)",
+    "format": "js",
+    "url": "more-commands.js",
+    "sha256": "198d9f00c3bf94071b65ae33d9a0563ab62298a63b0dada9d5e60ea7ad15e2db"
+  },
+  {
+    "name": "mutual-group-dms",
+    "description": "Lists the group chats you share with someone at the end of their profile (port of Equicord's MutualGroupDMs)",
+    "format": "js",
+    "url": "mutual-group-dms.js",
+    "sha256": "608b3a5858bd2595972e01687539f114051e04373a91f239ef9338fc001e262e"
+  },
+  {
+    "name": "no-blocked-messages",
+    "description": "Hides messages from people you've blocked instead of showing \"blocked message\" rows, live and in channel history (port of Equicord's NoBlockedMessages)",
+    "format": "js",
+    "url": "no-blocked-messages.js",
+    "sha256": "c8b32bc7a230365b84b82bb5bd025a017f2bc4c6e669663db6fe63ca2862e50f"
+  },
+  {
+    "name": "no-pending-count",
+    "description": "Hides the friend request and message request counts (port of Equicord's NoPendingCount)",
+    "format": "js",
+    "url": "no-pending-count.js",
+    "sha256": "ef2f0f04fb8cb5298614dba4b1ebcb7b37a4c5548e8c0ba787b4897af746e65b"
+  },
+  {
+    "name": "normalize-message-links",
+    "description": "Rewrites canary.discord.com and ptb.discord.com links in messages you send to plain discord.com (port of Equicord's NormalizeMessageLinks)",
+    "format": "js",
+    "url": "normalize-message-links.js",
+    "sha256": "effe9bb7dada63cff8711230da29124ad47df02a7e5d54213712c20b1667a14e"
+  },
+  {
+    "name": "pending-friend-request",
+    "description": "Adds \"Cancel Friend Request\" to a person's menu when you sent them a request that is still pending (port of Equicord's PendingFriendRequest, desktop)",
+    "format": "js",
+    "url": "pending-friend-request.js",
+    "sha256": "4c61c4af37be68f348866c33d74836e94b88490a2a8cb69a2af4fe23f1169a59"
+  },
+  {
+    "name": "permissions-viewer",
+    "description": "Adds \"Permissions\" to a person's menu in a server, listing what they can do and which role grants it (port of Equicord's PermissionsViewer)",
+    "format": "js",
+    "url": "permissions-viewer.js",
+    "sha256": "e15deede135c15b98d8c71f2081dee0b5acbce5d826bec98356245c901465bd7"
+  },
+  {
+    "name": "quick-theme-switcher",
+    "description": "/theme lists your installed themes and switches between them; /theme off goes back to Discord's colors (port of Equicord's QuickThemeSwitcher)",
+    "format": "js",
+    "url": "quick-theme-switcher.js",
+    "sha256": "9396b07797b8d25ef2f853418d20ba276ff811c46daa9afb44fa9d2cf629f151"
+  },
+  {
+    "name": "repeat-messages",
+    "description": "Adds \"Repeat\" to the message menu: sends the same text again in this channel (port of Equicord's RepeatMessages)",
+    "format": "js",
+    "url": "repeat-messages.js",
+    "sha256": "92b39c76e09c45a019270df285a525f76559033be20544d18e6e7a4d791b65da"
+  },
+  {
+    "name": "reply-ping-control",
+    "description": "Decides whether replies to your messages ping you: never by default, always, or per person with allow and block lists (port of Equicord's ReplyPingControl)",
+    "format": "js",
+    "url": "reply-ping-control.js",
+    "sha256": "7ba199b8600fab08ab36fd730f7a494378129d16076779d27be772f504e58ce4"
+  },
+  {
+    "name": "rich-magnet-links",
+    "description": "Shows the name, size and tracker count under messages with a magnet link (port of Equicord's RichMagnetLinks)",
+    "format": "js",
+    "url": "rich-magnet-links.js",
+    "sha256": "50c808ccbdfe874d87b6c187b6e1a86cd4b2f18ae91d7d0930ba0afcf7d66733"
+  },
+  {
+    "name": "sed-enhanced",
+    "description": "Type s/old/new/ to edit your last message, with regex flags (g, i, m, s...) and r to flip regex mode; an empty result deletes it (port of Equicord's SedEnhanced)",
+    "format": "js",
+    "url": "sed-enhanced.js",
+    "sha256": "dbe48b157992175806e0d1727ccd7ee66a863cbb366bfa1b0c34104039ca3511"
+  },
+  {
+    "name": "show-connections",
+    "description": "Lists a person's connected accounts (GitHub, Steam, Twitch...) at the end of their profile (port of Equicord's ShowConnections)",
+    "format": "js",
+    "url": "show-connections.js",
+    "sha256": "b9ea63456577180014fd98f12263eb6e4ee8b4b4f8a4a39f632d9711803efaf0"
+  },
+  {
+    "name": "signature",
+    "description": "Adds a signature line to the end of every message you send, toggled with /signature (port of Equicord's Signature)",
+    "format": "js",
+    "url": "signature.js",
+    "sha256": "cd2c605e3afa21a628d98598d73803894b38d887bea8b7f59d471172b82002c2"
+  },
+  {
+    "name": "silence-users",
+    "description": "Silences @mention pings from chosen people while their normal messages stay visible (port of Equicord's SilenceUsers)",
+    "format": "js",
+    "url": "silence-users.js",
+    "sha256": "241121f7b0d0db38f88709dc91c28686de80774a3ddcaca7dce002e9d118c9b9"
+  },
+  {
+    "name": "silent-message-toggle",
+    "description": "A bell button in the message box and /silent that send your next messages with @silent, so they don't notify anyone (port of Equicord's SilentMessageToggle)",
+    "format": "js",
+    "url": "silent-message-toggle.js",
+    "sha256": "95487402691e3f83e81874af4f799017bc3521c200cb0efa50dcdedb95ad6734"
+  },
+  {
+    "name": "song-link",
+    "description": "/songlink <music link> sends a song.link page that opens the song in every streaming service (port of Equicord's SongLink)",
+    "format": "js",
+    "url": "song-link.js",
+    "sha256": "19cc00ff222cef921d25ff381c1424b0dcd9370c90661cbd7d71e433e855332e"
+  },
+  {
+    "name": "status-presets",
+    "description": "/customstatus sets your custom status with an optional timeout (30s, 5m, 2h, 1d, 2w, 2mo) and saves, lists and reapplies status presets (ports of Equicord's StatusPresets and CustomStatusTimeouts)",
+    "format": "js",
+    "url": "status-presets.js",
+    "sha256": "c5049b4da72f6cf98c16171627fbc2adee492930177e2f3cb24661b1c8f69f01"
+  },
+  {
+    "name": "talk-in-reverse",
+    "description": "Reverses every message you send, toggled with /reverse or in the plugin's settings (port of Equicord's TalkInReverse)",
+    "format": "js",
+    "url": "talk-in-reverse.js",
+    "sha256": "2a304fb939798520e961ccfa55df74b8894803e6d719a382dea4be756c5ec5b6"
+  },
+  {
+    "name": "tone-indicators",
+    "description": "Explains tone indicators like /srs and /j under messages that use them (port of Equicord's ToneIndicators)",
+    "format": "js",
+    "url": "tone-indicators.js",
+    "sha256": "c655a9ec97a5f55fe54d8b6370974ce608a0fc0ad0961fa7153ce31b8055e464"
+  },
+  {
+    "name": "unit-converter",
+    "description": "Shows a conversion under messages that mention imperial or metric units, like \"5 mi ≈ 8.05 km\" (port of Equicord's UnitConverter)",
+    "format": "js",
+    "url": "unit-converter.js",
+    "sha256": "81eab7923fe6f5404745a82d42c3a3d8d88078b53d4207a266059083bb8f1c87"
+  },
+  {
+    "name": "unlocked-avatar-zoom",
+    "description": "Lets you copy and save avatars you open in the media viewer, the way attachments can be (port of Equicord's UnlockedAvatarZoom)",
+    "format": "js",
+    "url": "unlocked-avatar-zoom.js",
+    "sha256": "387a2ca70b34b395bafef5d16f926f9079e16dea502ca11c0a56d606b3595338"
+  },
+  {
+    "name": "unsuppress-embeds",
+    "description": "Adds \"Unsuppress embeds\" to messages whose link previews were hidden (port of Equicord's UnsuppressEmbeds)",
+    "format": "js",
+    "url": "unsuppress-embeds.js",
+    "sha256": "1163e421e1c8771dbc59aa6fdfad87a8e323676d62d6dfa7e93ccf2d8aedf169"
+  },
+  {
+    "name": "voice-channel-log",
+    "description": "Logs who joins, leaves and moves between voice channels, shows /voicelog, and can notify you about the channel you're in (port of Equicord's VoiceChannelLog)",
+    "format": "js",
+    "url": "voice-channel-log.js",
+    "sha256": "15454bb7d79f7b8adb2e063e5939e677a9384311079e4a11e512fe918dfe30d7"
+  },
+  {
+    "name": "who-reacted",
+    "description": "Adds \"Who reacted\" to the message menu, listing the people behind each reaction (port of Equicord's WhoReacted)",
+    "format": "js",
+    "url": "who-reacted.js",
+    "sha256": "63529975a16fd2897a7d9930488ddebf30fe88b6ec338d4339f187e59d8856d4"
+  },
+  {
+    "name": "write-upper-case",
+    "description": "Capitalises the first letter of every sentence in the messages you send (port of Equicord's WriteUpperCase)",
+    "format": "js",
+    "url": "write-upper-case.js",
+    "sha256": "b45e71316c5b2c1113c6f85e48dfaa3961779c925b5ce2956cbfe1d2e867d3f1"
+  }
+]
