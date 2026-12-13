@@ -11,6 +11,13 @@ const out = new URL("../dist/", import.meta.url).pathname;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
+// plugins Sunbird already ships are not published again, whatever they are called ("eq-view-raw" is "view-raw")
+const official = JSON.parse(readFileSync(new URL("../official.json", import.meta.url), "utf8"));
+const norm = (n) => n.replace(/^eq-/, "").replace(/[-_]/g, "").toLowerCase();
+const shipped = new Set([...official.names, ...official.extra].map(norm));
+const keep = new Set(Object.keys(official.keep ?? {})); // Equicord's version does more than Sunbird's, so both ship
+const duplicates = [];
+
 const header = (src, key) => new RegExp(`^// @${key}\\s+(.*)$`, "m").exec(src)?.[1]?.trim();
 const index = [];
 const taken = new Set();
@@ -25,15 +32,20 @@ function add(dir, file, extra = {}) {
   index.push({ name, description, format: "js", url: file, sha256: createHash("sha256").update(text).digest("hex"), ...extra });
 }
 
-for (const f of readdirSync(join(ports, "plugins")).filter((f) => f.endsWith(".js")).sort()) add(join(ports, "plugins"), f);
+for (const f of readdirSync(join(ports, "plugins")).filter((f) => f.endsWith(".js")).sort()) {
+  if (shipped.has(norm(f.replace(/\.js$/, ""))) && !keep.has(f.replace(/\.js$/, ""))) { duplicates.push(f.replace(/\.js$/, "")); continue; }
+  add(join(ports, "plugins"), f);
+}
 
 const bridged = JSON.parse(readFileSync(join(bridge, "dist/external.json"), "utf8"));
 let skipped = 0;
 for (const e of bridged) {
   if (taken.has(e.name.replace(/^eq-/, ""))) { skipped++; continue; }
+  if (shipped.has(norm(e.name)) && !keep.has(e.name)) { duplicates.push(e.name); continue; }
   add(join(bridge, "dist"), `${e.name}.js`, e.warning ? { warning: e.warning } : {});
 }
 
 index.sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(out, "external.json"), JSON.stringify(index, null, 2) + "\n");
 console.log(`${index.length} plugins in dist/ (${skipped} bridged ones left out because a hand-written port exists)`);
+console.log(`left out because Sunbird already ships them (${duplicates.length}): ${duplicates.join(", ")}`);

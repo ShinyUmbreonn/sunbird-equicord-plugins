@@ -1,13 +1,15 @@
 # Equicord plugins for Sunbird
 
-A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **155 plugins** from the Equicord and Vencord
+A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **135 plugins** from the Equicord and Vencord
 plugin lists. Add it in **Settings → Sunbird** as a plugin repository, and the plugins show up in the catalog beside the
 official ones.
 
-- **49 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
-  block keywords, theme tools, ...), written against Phoenix's own API.
-- **106 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
-  75 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
+- **42 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
+  theme tools, ...), written against Phoenix's own API.
+- **93 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
+  63 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
+- **Nothing Sunbird already ships is duplicated**, unless the Equicord version does more (`eq-view-raw`, `eq-view-icons` and
+  `eq-new-guild-settings` do). Where both exist, `official.json` records which and why.
 
 ## Adding it
 
