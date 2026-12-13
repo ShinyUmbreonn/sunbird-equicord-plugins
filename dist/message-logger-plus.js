@@ -1,22 +1,22 @@
 // @description Message Logger+: deleted messages stay on screen, edits keep their history, ghost pings are caught, and everything is written to the plugin's log file (port of Equicord's MessageLoggerEnhanced)
-// @version 1.0.0
+// @version 1.0.1
 // @author sunbird-equicord-ports
 // @permissions gateway discord messages
 
 const S = phoenix.settings.define({
   saveMessages: { type: "switch", title: "Log deleted and edited messages", default: true },
   keepDeleted: { type: "switch", title: "Keep deleted messages on screen", description: "Drops Discord's delete event for logged messages and puts them back when a channel's history reloads.", default: true },
-  ignoreSelf: { type: "switch", title: "Ignore my own messages", description: "Otherwise a message you delete stays on screen.", default: true },
+  ignoreSelf: { type: "switch", title: "Ignore my own messages", description: "When off, a message you delete yourself stays on screen too.", default: false },
   ignoreBots: { type: "switch", title: "Ignore bots", default: false },
   ignoreWebhooks: { type: "switch", title: "Ignore webhooks", default: false },
   alwaysLogDirectMessages: { type: "switch", title: "Always log DMs", default: true },
   alwaysLogCurrentChannel: { type: "switch", title: "Always log the open channel", default: true },
-  cacheMessagesFromServers: { type: "switch", title: "Log every server", description: "Otherwise servers are logged only when whitelisted or open.", default: false },
+  cacheMessagesFromServers: { type: "switch", title: "Log servers too", description: "Off logs servers only when whitelisted or open.", default: true },
   notifyGhostPings: { type: "switch", title: "Banner for ghost pings", default: true },
   whitelistedIds: { type: "text", title: "Always log (ids)", description: "Server, channel or user ids, comma separated.", default: "" },
   blacklistedIds: { type: "text", title: "Never log (ids)", description: "Server, channel or user ids, comma separated. Wins over the whitelist.", default: "" },
   messageLimit: { type: "number", title: "Entries to keep in the log", description: "0 keeps everything.", default: 500 },
-  cacheLimit: { type: "number", title: "Messages to remember", description: "How many recent messages are held to log them if they're deleted. 0 means no limit.", default: 1000 },
+  cacheLimit: { type: "number", title: "Messages to remember", description: "How many recent messages are held to log them if they're deleted. 0 means no limit.", default: 5000 },
   retainDays: { type: "number", title: "Delete log entries older than (days)", description: "0 keeps them.", default: 0 },
   editsShown: { type: "number", title: "Old versions shown under an edited message", default: 3 },
 });
@@ -26,9 +26,15 @@ const cache = new Map(); // message id -> slim message, in arrival order
 const log = phoenix.storage.get("log") ?? []; // the log file's contents
 const byId = new Map(log.map((e) => [e.id, e]));
 const guildOf = new Map(); // channel id -> guild id or null
-let me = null;
+let me = null; // { id }
 let openChannel = null;
-phoenix.discord.me().then((u) => { me = u; }).catch(() => {});
+let alive = true;
+const stats = { created: 0, remembered: 0, ignored: {}, updates: 0, deleteSeen: 0, deleteLogged: 0, deletePassed: {}, history: 0, prefilled: 0, prefillError: null, missing: [] };
+const bump = (o, k) => { o[k] = (o[k] ?? 0) + 1; };
+const setMe = (u) => { if (u?.id && !me) me = { id: u.id }; };
+const noteCtx = (ctx) => { if (ctx?.channelId) openChannel = ctx.channelId; setMe({ id: ctx?.currentUserId }); };
+// me() rejects until the app has made a request of its own, so it is asked again until it answers
+(async () => { for (let i = 0; i < 60 && alive && !me; i++) { try { setMe(await phoenix.discord.me()); } catch {} if (!me) await phoenix.sleep(5000).catch(() => {}); } })();
 
 // ---- saving: the storage file is rewritten on every change, so flush at most every 4 s -------------
 let dirty = false, waiting = false;
@@ -39,7 +45,7 @@ function save() {
   waiting = true;
   phoenix.sleep(4000).then(() => { waiting = false; if (dirty) flush(); });
 }
-phoenix.onUnload(() => { if (dirty) flush(); });
+phoenix.onUnload(() => { alive = false; if (dirty) flush(); });
 
 function trim() {
   const days = Number(S.retainDays) || 0;
@@ -54,20 +60,23 @@ trim();
 
 // ---- what to log -------------------------------------------------------------------------------------
 const list = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean);
-function wantLog(m) {
-  if (!S.saveMessages || !m?.author || !m.id || !m.channel_id) return false;
-  if (m.type !== 0 && m.type !== 19 && m.type !== 20) return false;
-  if ((m.flags ?? 0) & 64) return false; // ephemeral
-  if (S.ignoreSelf && me && m.author.id === me.id) return false;
-  if (S.ignoreBots && m.author.bot) return false;
-  if (S.ignoreWebhooks && m.webhook_id) return false;
+function skipReason(m) {
+  if (!S.saveMessages) return "logging is off";
+  if (!m?.author || !m.id || !m.channel_id) return "incomplete message";
+  const type = m.type ?? 0; // Phoenix leaves out a type of 0
+  if (type !== 0 && type !== 19 && type !== 20) return "not a chat message";
+  if ((m.flags ?? 0) & 64) return "ephemeral";
+  if (S.ignoreSelf && me && m.author.id === me.id) return "my own message";
+  if (S.ignoreBots && m.author.bot) return "bot";
+  if (S.ignoreWebhooks && m.webhook_id) return "webhook";
   const ids = [m.author.id, m.channel_id, m.guild_id].filter(Boolean);
-  if (list(S.blacklistedIds).some((x) => ids.includes(x))) return false;
-  if (!m.guild_id && S.alwaysLogDirectMessages) return true;
-  if (list(S.whitelistedIds).some((x) => ids.includes(x))) return true;
-  if (S.alwaysLogCurrentChannel && openChannel === m.channel_id) return true;
-  return !!S.cacheMessagesFromServers && !!m.guild_id;
+  if (list(S.blacklistedIds).some((x) => ids.includes(x))) return "blacklisted";
+  if (!m.guild_id && S.alwaysLogDirectMessages) return null;
+  if (list(S.whitelistedIds).some((x) => ids.includes(x))) return null;
+  if (S.alwaysLogCurrentChannel && openChannel === m.channel_id) return null;
+  return S.cacheMessagesFromServers && m.guild_id ? null : "server not logged";
 }
+const wantLog = (m) => skipReason(m) === null;
 
 const slimUser = (u) => ({ id: u.id, username: u.username, global_name: u.global_name ?? null, avatar: u.avatar ?? null, discriminator: u.discriminator ?? "0", bot: !!u.bot });
 const slim = (m) => ({
@@ -79,7 +88,9 @@ const slim = (m) => ({
 });
 
 function remember(m) {
-  if (!wantLog(m)) return false;
+  const why = skipReason(m);
+  if (why) { bump(stats.ignored, why); return false; }
+  stats.remembered++;
   cache.delete(m.id);
   cache.set(m.id, slim(m));
   const lim = Math.max(0, Number(S.cacheLimit) || 0);
@@ -116,13 +127,26 @@ function recordDeleted(m) {
 const isGone = (id) => { const s = byId.get(id)?.status; return s === "deleted" || s === "ghost"; };
 
 // ---- gateway -------------------------------------------------------------------------------------------
-phoenix.on(phoenix.gateway.messageCreate, (m) => {
+// Every registration is guarded: a Phoenix build without an event, or a hook that throws, turns off only
+// that part, and /messagelog debug says which.
+function attach(name, sig, how, handler) {
+  if (!sig) { stats.missing.push(name); phoenix.log.warn(`MessageLogger+: this Phoenix build has no ${name} event, so that part is off`); return; }
+  try { how === "on" ? phoenix.on(sig, handler) : phoenix.hook(sig, handler); }
+  catch (e) { stats.missing.push(`${name} (${e?.message ?? e})`); phoenix.log.warn(`MessageLogger+: couldn't listen to ${name}: ${e?.message ?? e}`); }
+}
+const safely = (what, fn) => (...a) => { try { return fn(...a); } catch (e) { phoenix.log.warn(`MessageLogger+ ${what}: ${e?.message ?? e}`); } };
+
+attach("ready", phoenix.gateway.ready, "on", safely("ready", (r) => setMe(r?.user)));
+
+attach("messageCreate", phoenix.gateway.messageCreate, "on", safely("create", (m) => {
+  stats.created++;
   if (m?.guild_id) guildOf.set(m.channel_id, m.guild_id);
   else if (m?.channel_id && !guildOf.has(m.channel_id)) guildOf.set(m.channel_id, null);
   remember(m);
-});
+}));
 
-phoenix.on(phoenix.gateway.messageUpdate, (m) => {
+attach("messageUpdate", phoenix.gateway.messageUpdate, "on", safely("update", (m) => {
+  stats.updates++;
   if (!m?.id) return;
   const old = cache.get(m.id);
   if (!old) { if (typeof m.content === "string" && m.author) remember(m); return; }
@@ -135,34 +159,58 @@ phoenix.on(phoenix.gateway.messageUpdate, (m) => {
   trim();
   save();
   accessory.update?.(m.id);
-});
+}));
 
-phoenix.hook(phoenix.gateway.messageDelete, {
-  before(p) {
+attach("messageDelete", phoenix.gateway.messageDelete, "hook", {
+  before: safely("delete", (p) => {
+    stats.deleteSeen++;
     if (isGone(p.id)) return S.keepDeleted ? false : undefined;
     const m = cache.get(p.id);
-    if (!m) return; // never seen, or not ours to log: let Discord delete it
+    if (!m) { bump(stats.deletePassed, "not remembered"); phoenix.log.info(`MessageLogger+: ${p.id} was deleted but never remembered`); return; }
     recordDeleted(m);
+    stats.deleteLogged++;
     return S.keepDeleted ? false : undefined;
-  },
+  }),
 });
 
-phoenix.hook(phoenix.gateway.messageDeleteBulk, {
-  before(p) {
+attach("messageDeleteBulk", phoenix.gateway.messageDeleteBulk, "hook", {
+  before: safely("bulk delete", (p) => {
     const rest = [];
     let any = false;
     for (const id of p.ids ?? []) {
+      stats.deleteSeen++;
       const m = cache.get(id);
-      if (m) recordDeleted(m);
+      if (m) { recordDeleted(m); stats.deleteLogged++; }
       if (m || isGone(id)) { any = true; if (S.keepDeleted) continue; }
       rest.push(id);
     }
     if (!any || !S.keepDeleted) return;
     return rest.length ? { ...p, ids: rest } : false;
-  },
+  }),
 });
 
-phoenix.messages.onSend((_text, ctx) => { if (ctx?.channelId) openChannel = ctx.channelId; });
+phoenix.messages.onSend((_text, ctx) => { noteCtx(ctx); });
+
+// ---- Phoenix's own cache: what it has already seen is remembered here too ----------------------------
+// A message loaded before this plugin started, or from history, never came through messageCreate, but
+// Phoenix kept it in cache.sqlite (key "<channel>:<message>", ids padded to 20 digits).
+async function prefill() {
+  if (!phoenix.stores?.sql) return;
+  const n = Math.min(Math.max(Math.floor(Number(S.cacheLimit)) || 1000, 100), 5000);
+  let rows;
+  try { rows = await phoenix.stores.sql(`SELECT v FROM messages ORDER BY substr(k, 22) DESC LIMIT ${n}`); }
+  catch (e) { stats.prefillError = String(e?.message ?? e); return; }
+  stats.prefillError = null;
+  for (const r of rows.reverse()) {
+    let m;
+    try { m = JSON.parse(typeof r.v === "string" ? r.v : String(r.v)); } catch { continue; }
+    if (!m?.id || cache.has(m.id) || isGone(m.id)) continue;
+    m.type ??= 0;
+    if (m.guild_id) guildOf.set(m.channel_id, m.guild_id);
+    if (remember(m)) stats.prefilled++;
+  }
+}
+(async () => { while (alive) { await prefill(); await phoenix.sleep(60000).catch(() => {}); } })();
 
 // ---- history: remember what loads, and put logged deletions back ------------------------------------
 async function guildFor(channelId) {
@@ -184,6 +232,7 @@ phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix
   const channel = m[1];
   const q = Object.fromEntries(String(m[2] ?? "").split("&").filter(Boolean).map((kv) => { const [k, v = ""] = kv.split("="); return [k, v]; }));
   openChannel = channel;
+  stats.history++;
   const guild = await guildFor(channel);
   for (const msg of page) remember({ ...msg, channel_id: channel, guild_id: msg.guild_id ?? guild ?? undefined });
 
@@ -213,7 +262,7 @@ const stamp = (ms) => `<t:${Math.round(ms / 1000)}:R>`;
 const accessory = phoenix.ui.addMessageAccessory({
   placement: "content",
   render(ctx) {
-    if (ctx.channelId) openChannel = ctx.channelId;
+    noteCtx(ctx);
     const e = byId.get(ctx.messageId ?? ctx.message?.id);
     if (!e) return null;
     const lines = [];
@@ -264,13 +313,25 @@ function line(e) {
 
 phoenix.commands.register({
   name: "messagelog",
-  description: "Show recent logged messages. Give a number, find <text>, copy (exports the log as JSON), stats or clear",
+  description: "Show recent logged messages. A number, find <text>, copy (export as JSON), stats, debug or clear",
   options: [{ name: "what", description: "A count, find <text>, copy, stats or clear", type: "string" }],
   execute(args, ctx) {
     const a = String(args ?? "").trim();
     const word = a.split(/\s+/)[0].toLowerCase();
     if (word === "clear") { const n = log.length; log.length = 0; byId.clear(); save(); return void ctx.reply(`Cleared ${n} log entries.`); }
     if (word === "copy") { phoenix.ui.copy(JSON.stringify({ exportedAt: new Date().toISOString(), messages: log }, null, 2)); return void ctx.reply(`Copied ${log.length} log entries to the clipboard as JSON.`); }
+    if (word === "debug") {
+      const counts = (o) => Object.entries(o).map(([k, v]) => `${k}: ${v}`).join(", ") || "none";
+      return void ctx.reply([
+        "Message Logger+ debug",
+        `events this build has: ${["messageCreate", "messageUpdate", "messageDelete", "messageDeleteBulk"].map((n) => `${n} ${phoenix.gateway[n] && !stats.missing.some((x) => x.startsWith(n)) ? "yes" : "NO"}`).join(", ")}`,
+        `me: ${me ? "known" : "unknown"} · open channel: ${openChannel ?? "none yet"}`,
+        `messages seen: ${stats.created} new, ${stats.updates} updates · remembered ${stats.remembered}, from Phoenix's cache ${stats.prefilled}${stats.prefillError ? ` (cache error: ${stats.prefillError})` : ""}`,
+        `not remembered because: ${counts(stats.ignored)}`,
+        `deletes: ${stats.deleteSeen} seen, ${stats.deleteLogged} logged, not logged because: ${counts(stats.deletePassed)}`,
+        `history pages: ${stats.history} · cache ${cache.size} · log ${log.length} · ${dirty ? "saving soon" : "saved"}`,
+      ].join("\n"));
+    }
     if (word === "stats") {
       const c = { deleted: 0, ghost: 0, edited: 0 };
       for (const e of log) c[e.status]++;

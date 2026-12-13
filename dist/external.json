@@ -968,7 +968,7 @@
     "description": "Message Logger+: deleted messages stay on screen, edits keep their history, ghost pings are caught, and everything is written to the plugin's log file (port of Equicord's MessageLoggerEnhanced)",
     "format": "js",
     "url": "message-logger-plus.js",
-    "sha256": "c247dc488005c6e1a7f4de760706c3ed59971ce4252090ca0622da3c106358cb"
+    "sha256": "46abbcfdad4a365ab97fe5bc96433fe9a159df4ff27c23303fb60ca5e69bc8cd"
   },
   {
     "name": "message-notifier",
