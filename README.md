@@ -33,3 +33,8 @@ Tested against a fake `phoenix` and loaded in a real QuickJS engine; **not yet r
 Client mods go against Discord's Terms of Service.
 
 The bridged plugins contain Equicord and Vencord code, so everything here is under **GPL-3.0-or-later** (see `LICENSE`).
+
+## Themes and notes
+
+- [`themes/`](themes): a Midnight (Tokyo Night) theme for Phoenix, with panel layout and font.
+- [`docs/phoenix-element-ids.md`](docs/phoenix-element-ids.md): the IDs a Phoenix theme can style, and how to record them.

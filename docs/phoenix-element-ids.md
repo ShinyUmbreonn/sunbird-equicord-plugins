@@ -1,0 +1,208 @@
+# Phoenix element IDs
+
+The IDs a `.theme.css` can target in Discord Phoenix on desktop (see Sunbird's `docs/element-rules.md` for the selector
+syntax). Recorded from the Linux build on 2026-12-13 while using the Friends page, DMs, a server with a member list,
+search, threads and the emoji picker. Indentation is nesting; only IDs are listed, so unnamed containers are skipped.
+Types and `{}`-templated IDs are left out. Not every ID shows on every screen.
+
+Everything on the main screen is a direct child of `#app-body`: `#rail-nav` (servers), `#sidebar-nav` (channels or DMs),
+`#user-panels`, `#channel-header`, `#chat-pane`, `#member-list-aside`, `#dm-profile-aside`, `#friends-main` and the
+side panels. The title bar is under `#app-title`, a sibling of `#app-body`.
+
+```
+app-body
+  build-expiring-dismiss
+  channel-header
+    channel-header-pinot-label-trigger
+    channel-header-title
+      channel-header-title-prefix
+      dm-header-name
+        dm-header-name
+    channel-header-title-before
+    channel-header-topic
+      channel-header-topic-open
+        header-topic-text
+    channel-header-type
+    dm-header-avatar
+      mana-avatar
+    header-follow
+    rich-text-menu
+      mana-field
+        rich-text-caret
+    search-clear
+      search-clear-icon
+    search-popout-listbox
+    tb-add-gdm
+    tb-bell
+    tb-members
+    tb-pins
+    tb-threads
+    tb-video-call
+    tb-voice-call
+  channel-sidebar-resize
+  chat-pane
+    chat-heading
+    chat-messages-section
+      chat-messages
+        chat-rows
+        chat-scrollbar
+        no-history-welcome
+      chat-placeholders
+        chat-loading
+    chat-pinot-member-notice
+      link-target
+      pinot-member-notice-dismiss
+    composer-area
+      composer-backing
+      composer-scroller
+        apps
+        attach
+        composer-field
+        emoji-tooltip
+        gif-favorited-tip
+        mana-leaf
+        sticker
+      mana-leaf
+    new-messages-bar-controls
+      new-messages-bar-reveal
+        new-messages-bar-frame
+  dm-profile-aside
+    dm-profile-heading
+    profile-theme
+      profile-reveal
+        profile-card-reveal
+  friends-main
+    friends-header
+      friends-header-children
+      friends-new-gdm
+    friends-tab-panel
+      friends-list
+        friends-list-rows
+      friends-search-results
+  member-list-aside
+    member-list
+      member-activity-header
+        member-activity-header-toggle
+        member-activity-settings
+      member-activity-row
+        member-activity
+    member-list-heading
+  rail-nav
+    rail
+      rail-list
+        guild
+        home
+        udm
+    rail-unread-bottom
+    rail-unread-top
+  root-typing-cover
+    chat-typing-channel
+      chat-typing-guild
+        typing-row
+  search-results-panel
+    search-filters
+    search-results
+      search-results-text
+        search-rows
+    search-results-total
+      search-header-spinner
+        mana-leaf
+        mana-spinner
+    search-sort
+  side-panel-dm-profile
+  side-panel-members
+  side-panel-search
+  sidebar-nav
+    channels
+      channel-list-drop
+        channel-list-box
+        channel-unread-top
+      dm-list-box
+        dm-list
+    dm-header
+    guild-banner
+    guild-banner-hover
+    guild-header-row
+      channels-heading
+      guild-header
+        guild-header-badge-shadow
+        guild-header-badge-tip
+        guild-header-chevron-shadow
+        guild-header-name-shadow
+      guild-header-invite
+        guild-header-invite-shadow
+  user-panels
+    account-row
+      account-input-pair
+        mute-chevron
+        mute-hover
+      account-output-pair
+        deafen-button
+        deafen-chevron
+      account-trigger
+        account-presence-sr
+        mana-leaf
+        mana-text
+        user-panel-avatar
+      hover
+      settings
+        mana-leaf
+app-title
+  title-bar
+    app-title
+    bug-reporter
+    inbox
+    nav-back
+    nav-forward
+  title-bar-strip
+emoji-picker-dialog
+  emoji-picker-trap
+    emoji-picker
+      expression-picker-nav
+        expression-picker-tabs
+      expression-picker-panel
+        gif-picker
+  expression-picker-resize
+frame-drag
+layer
+  layer-trap-user-settings
+    a11y-announcer-host
+      a11y-announcer-assertive
+      a11y-announcer-polite
+layers-tips
+  mana-leaf
+  tip-a11y
+    mana-avatar
+overlay-dialog
+  overlay-trap-0
+    member-activity-popout
+      a11y-announcer-host
+        a11y-announcer-assertive
+        a11y-announcer-polite
+      member-activity-badge
+        member-activity-badge-a11y
+        member-activity-badge-text
+        member-activity-clock-timer
+      member-activity-popout-art
+      member-activity-popout-emoji-hover
+        member-activity-popout-emoji
+      member-activity-popout-faces
+        mana-avatar
+      member-activity-popout-more
+      member-activity-popout-name
+      member-activity-popout-picker-hover
+        member-activity-popout-picker
+      member-activity-popout-play
+      member-activity-popout-title
+      member-activity-reply
+        member-activity-popout-share
+        member-activity-reply-input
+```
+
+## Recording IDs yourself
+
+The debug shell has an ID recorder: `POST /themes/elements {"record": true, "reset": true}`, use the app, then
+`GET /themes/elements`, then `{"record": false}`. At the time of writing it is only in Sunbird's source (not the stable or
+prerelease builds), so build `phoenix-loader` from the repository and preload it, as `scripts/dev-linux.sh` does. The shell
+needs `SUNBIRD_DEVTOOLS=1` and the token in `<sunbird home>/debug-shell-token` as an `X-Sunbird-Token` header. The recording
+holds container names only, but the same shell can run code in your session, so keep the token private.

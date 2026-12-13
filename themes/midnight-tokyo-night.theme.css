@@ -1,0 +1,68 @@
+/**
+ * @name Midnight (Tokyo Night)
+ * @description The Tokyo Night look of refact0r's "midnight" Discord theme, for Discord Phoenix: its palette, floating rounded panels and Figtree font. Midnight's web-page-only parts (custom window buttons, moon icon, blur, chat bar) have no equivalent in Phoenix.
+ * @author refact0r (colors), ported for Sunbird
+ * @version 2.1.1
+ * @source https://github.com/refact0r/midnight-discord/blob/master/themes/flavors/midnight-tokyo-night.theme.css
+ * @mode dark
+ * @param accent color #648fed Accent
+ */
+
+:root {
+    /* surfaces: midnight's --bg-4 is the chat, --bg-3 the panels around it, --bg-2 raised controls */
+    --bg-primary: #1a1b26;
+    --bg-secondary: #16161d;
+    --bg-tertiary: #16161d;
+    --bg-elevated: #262a3b;
+
+    /* text: --text-3 is body text, --text-2 headings, --text-4 icons and channel names */
+    --text-normal: #a9b1d6;
+    --text-strong: #c0caf5;
+    --header-primary: #c0caf5;
+    --text-muted: #717aa2;
+
+    /* accent: midnight's --accent-3 (buttons); links use --accent-1 */
+    --accent-color: var(--param-accent);
+    --text-link: #8fb3fe;
+    --text-brand: #78a0f7;
+
+    --ui-border-color: rgba(0, 0, 0, 0.3);
+    --radius-scale: 125%;
+
+    /* hover and selection, from midnight's --hover and --active */
+    --background-modifier-hover: rgba(82, 93, 128, 0.125);
+    --background-modifier-active: rgba(82, 93, 128, 0.267);
+    --background-modifier-selected: rgba(82, 93, 128, 0.333);
+
+    /* mentions: a soft wash of the accent, as midnight's --mention */
+    --mention-foreground: #78a0f7;
+    --mention-background: rgba(120, 160, 247, 0.15);
+
+    /* status colors: midnight's green-2, yellow-2, red-2, purple-2 and its muted offline */
+    --status-positive: #9dce69;
+    --status-warning: #e0af67;
+    --status-danger: #f7788f;
+    --text-feedback-positive: #9dce69;
+    --text-feedback-warning: #e0af67;
+    --text-feedback-critical: #f7788f;
+    --text-status-online: #9dce69;
+    --text-status-idle: #e0af67;
+    --text-status-dnd: #f7788f;
+    --text-status-offline: #717aa2;
+    --icon-status-online: #9dce69;
+    --icon-status-idle: #e0af67;
+    --icon-status-dnd: #f7788f;
+    --icon-status-offline: #717aa2;
+}
+
+/* font: midnight's Figtree, standing in for Discord's main font (OFL, fonts/OFL.txt) */
+@font-face { font-family: "gg sans"; src: url("fonts/Figtree.ttf"); }
+
+/* layout: midnight floats its panels as rounded, bordered cards with a gap between them.
+   IDs are Phoenix's own (recorded with the debug shell's /themes/elements); every panel is a child of #app-body. */
+#app-body { gap: 12px; padding: 0 12px 12px 12px; }
+
+#sidebar-nav, #user-panels, #chat-pane, #member-list-aside, #dm-profile-aside, #friends-main, #search-results-panel {
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 16px;
+}
