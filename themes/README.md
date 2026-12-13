@@ -6,8 +6,9 @@ A port of [refact0r's midnight](https://github.com/refact0r/midnight-discord) (M
 It is generated, not hand-drawn: [`tools/port-midnight`](../tools/port-midnight) reads the flavor file and the `midnight.css` it
 imports, so a different flavor or a newer midnight is one command away.
 
-Install: copy `midnight-tokyo-night.theme.css` and the `fonts/` folder into Sunbird's `themes` folder (Settings → Sunbird →
-Themes → Open folder), then pick it in the Themes tab.
+Install: turn on the **Desktop Themes** plugin (the Themes tab and a saved theme only exist while it is on), copy
+`midnight-tokyo-night.theme.css` and the `fonts/` folder into Sunbird's `themes` folder (Settings → Sunbird → Themes → Open
+folder), then pick it in the Themes tab. Don't also turn on the **ClientTheme** plugin: a color from it replaces the saved theme.
 
 ### What is ported
 
@@ -26,8 +27,9 @@ Themes → Open folder), then pick it in the Themes tab.
 
 `--animations` and the transition options (CSS transitions), `--custom-window-controls` (Phoenix draws none), the blur, background
 image and custom chat bar options (off in this flavor), and message-level rules (unread divider, highlighted messages, embeds),
-which need element IDs Phoenix does not expose. Midnight moves the inbox button into the chat titlebar; Phoenix clips it inside
-its top bar, so the inbox comes back with the top bar settings instead.
+which need element IDs Phoenix does not expose. Midnight moves the inbox button into the chat titlebar; Phoenix paints the
+title bar before the panels, which then cover anything of the button below the 12px bar, and its size is set by a wrapper
+no selector reaches. So the inbox comes back with the top bar settings instead.
 
 The sidebar is 16px narrower than midnight's because Phoenix lays its contents out at a fixed width, so a few long DM names
 are clipped.

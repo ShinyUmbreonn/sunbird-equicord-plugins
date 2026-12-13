@@ -25,7 +25,7 @@
     "description": "Colors Discord's whole interface from one accent color you pick, light or dark (port of Equicord's ClientTheme)",
     "format": "js",
     "url": "client-theme.js",
-    "sha256": "3984e24540daede0f32143ed9e0ab1212c832ea0db137372f2ab19cc702b69ef"
+    "sha256": "679e66739547440193b359f54ee3c1724585196a0f741cce59e0997b7aeb20fd"
   },
   {
     "name": "collapsible-ui",

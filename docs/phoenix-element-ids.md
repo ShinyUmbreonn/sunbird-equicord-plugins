@@ -220,7 +220,9 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it (`92%` leaves room for the
   user card).
 - There is no `calc()`, so spacing that depends on another value is a fixed number.
-- `#title-bar` and `#inbox` clip to the title bar's height, so a shorter bar hides the inbox button.
+- The title bar paints before the panels, so the panels cover whatever of `#inbox` hangs below a short bar (`overflow:
+  visible` on `#title-bar`, `#title-bar-strip` and `#app-title` changes nothing, and there is no `z-index`). The button sits
+  in a `Clickable` wrapper with no ID, so its size cannot be set either.
 - `content` takes a literal character, not an escape (`"☾"`, not `"\263E"`).
 - A `@param` switch is `1` or `0` and a select is its picked text, and both work inside property values, so
   `opacity: var(--param-x)` and `border-radius: var(--param-round)` make a setting out of a rule.

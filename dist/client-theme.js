@@ -3,7 +3,7 @@
 // @author sunbird-equicord-ports
 
 const S = phoenix.settings.define({
-  enabled: { type: "switch", title: "Apply the color", default: true, onChange: () => apply() },
+  enabled: { type: "switch", title: "Apply the color", description: "Off until you turn it on: a color from here replaces whatever theme is saved in the Themes tab.", default: false, onChange: () => apply() },
   color: { type: "text", title: "Accent color", description: "Hex, such as #5865f2.", default: "#5865f2", onChange: () => apply() },
   light: { type: "switch", title: "Light theme", default: false, onChange: () => apply() },
   tint: { type: "number", title: "How much the color tints the backgrounds (0-100)", default: 35, onChange: () => apply() },
@@ -38,15 +38,21 @@ function css(c, light, tint) {
 }`;
 }
 
+let applied = false;
+// Clearing is for a color this plugin put on: clearing with none there would drop the theme the user saved.
+function clear() {
+  if (applied) phoenix.themes?.clear?.();
+  applied = false;
+}
 function apply() {
   if (!phoenix.themes?.supported?.()) return phoenix.log.warn("ClientTheme: this Discord build can't be themed");
-  if (!S.enabled) return phoenix.themes.clear();
+  if (!S.enabled) return clear();
   const c = parse(S.color);
   if (!c) return phoenix.log.warn(`ClientTheme: "${S.color}" is not a hex color`);
-  phoenix.themes.setCss(css(c, !!S.light, Number(S.tint) || 0));
+  applied = !!phoenix.themes.setCss(css(c, !!S.light, Number(S.tint) || 0)) || applied;
 }
 apply();
-phoenix.onUnload(() => phoenix.themes?.clear?.());
+phoenix.onUnload(clear);
 
 phoenix.commands.register({
   name: "clienttheme",
@@ -55,9 +61,11 @@ phoenix.commands.register({
   execute(args, ctx) {
     const q = String(args ?? "").trim();
     if (!q) return void ctx.reply(`Accent ${S.color}, ${S.light ? "light" : "dark"}. /clienttheme #hex to change it for now; set it permanently in the plugin's settings.`);
-    if (q.toLowerCase() === "off") { phoenix.themes?.clear?.(); return void ctx.reply("Back to Discord's colors."); }
+    if (q.toLowerCase() === "off") { clear(); return void ctx.reply("Back to Discord's colors."); }
     const c = parse(q);
     if (!c) return void ctx.reply(`"${q}" is not a hex color.`);
-    ctx.reply(phoenix.themes?.setCss?.(css(c, !!S.light, Number(S.tint) || 0)) ? `Accent ${c.hex}.` : "This Discord build can't be themed.");
+    const set = phoenix.themes?.setCss?.(css(c, !!S.light, Number(S.tint) || 0));
+    applied = !!set || applied;
+    ctx.reply(set ? `Accent ${c.hex}.` : "This Discord build can't be themed.");
   },
 });
