@@ -240,3 +240,6 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
   taller than its row.
 - `--app-frame-border` is the outline around everything beside the server list.
 - `#member-list-aside` ignores its bottom margin as well as its right one. A `height` of `97%` leaves the gap.
+- User settings: `#user-settings-sidebar-landmark` is the whole left column, `#user-settings-sidebar` the list in it, and each
+  row is `#*-list-item`. The open row is wrapped in a `div` of its own (`> div:first-child`), which tells it from the others.
+  The page is `#user-settings-content`.

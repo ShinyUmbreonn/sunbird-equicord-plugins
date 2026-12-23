@@ -299,16 +299,16 @@
     --status-positive-background: #9dce69;
     --status-speaking: #9dce69;
     --status-warning: #e0af67;
-    --switch-background-default: #262a3b;
-    --switch-background-hover: #262a3b;
-    --switch-background-selected-default: #78a0f7;
-    --switch-background-selected-hover: #78a0f7;
+    --switch-background-default: #16161d;
+    --switch-background-hover: #16161d;
+    --switch-background-selected-default: #648fed;
+    --switch-background-selected-hover: #648fed;
     --switch-border-default: rgba(0, 0, 0, 0.3);
     --switch-border-hover: rgba(0, 0, 0, 0.3);
     --switch-border-selected-default: rgba(0, 0, 0, 0.2);
     --switch-border-selected-hover: rgba(0, 0, 0, 0.3);
     --switch-thumb-background-default: #a9b1d6;
-    --switch-thumb-background-selected-default: #16161d;
+    --switch-thumb-background-selected-default: #1a1b26;
     --text-brand: #8fb3fe;
     --text-default: #a9b1d6;
     --text-feedback-critical: #fe8fa4;
@@ -412,3 +412,13 @@
 #home-face svg { display: none; }
 #home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
 #home-face::before { content: "☾"; position: absolute; left: 0; top: 0; width: 40px; height: 40px; font-family: "Midnight Icons"; font-size: 18.72px; line-height: 40px; padding-left: 10.64px; color: #16161d; }
+
+/* user settings. Midnight's sidebar is --bg-3 with its search box in --bg-4, its rows --text-4 and the open one --text-3. Phoenix
+   draws rows, the links under the open row and the group headings all in --text-muted, so the rows are picked by their place:
+   only the open row is wrapped in a div of its own */
+#user-settings-sidebar-landmark { background: #16161d; }
+#user-settings-sidebar-landmark > div > div:nth-child(2) > * > * > div { background: #1a1b26; }
+#user-settings-sidebar-landmark #*-list-item > * > * > div { color: #717aa2; }
+#user-settings-sidebar-landmark #*-list-item > * > * > div svg, #user-settings-sidebar-landmark #*-list-item > * > * > * svg { color: #717aa2; }
+#user-settings-sidebar-landmark #*-list-item > div:first-child > * > * > div { color: #a9b1d6; }
+#user-settings-sidebar-landmark #*-list-item > div:first-child > * svg { color: #a9b1d6; }

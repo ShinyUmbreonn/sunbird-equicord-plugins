@@ -104,6 +104,14 @@ const alias = {
   "ui-border-color": tok("border-subtle", "rgba(0, 0, 0, 0.3)"),
 };
 
+// Midnight colors switches with rules of its own rather than with Discord's variables: --bg-3 off, --accent-3 on, the knob --bg-4
+const own = (name, fallback) => { const c = evaluate(`var(${name})`, env); return c ? format(c) : fallback; };
+for (const s of ["default", "hover"]) {
+  tokens.set(`switch-background-${s}`, own("--bg-3", "#16161d"));
+  tokens.set(`switch-background-selected-${s}`, own("--accent-3", "#648fed"));
+}
+tokens.set("switch-thumb-background-selected-default", own("--bg-4", "#1a1b26"));
+
 const tokenLines = [...tokens].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `    --${k}: ${v};`).join("\n");
 const card = tok("background-base-lower", "#1a1b26"), frame = tok("app-frame-background", "#16161d"), edge = tok("border-subtle", "rgba(0, 0, 0, 0.3)");
 
@@ -249,7 +257,18 @@ ${tokenLines}
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: ${gap} ${gap} ${gap} 0; }
 #member-list-aside { width: 253px; height: 97%; } /* its right and bottom margins do nothing, so its size makes the gaps */
 
-${homeButton}`;
+${homeButton.trimEnd()}
+
+/* user settings. Midnight's sidebar is --bg-3 with its search box in --bg-4, its rows --text-4 and the open one --text-3. Phoenix
+   draws rows, the links under the open row and the group headings all in --text-muted, so the rows are picked by their place:
+   only the open row is wrapped in a div of its own */
+#user-settings-sidebar-landmark { background: ${own("--bg-3", "#16161d")}; }
+#user-settings-sidebar-landmark > div > div:nth-child(2) > * > * > div { background: ${own("--bg-4", "#1a1b26")}; }
+#user-settings-sidebar-landmark #*-list-item > * > * > div { color: ${own("--text-4", "#717aa2")}; }
+#user-settings-sidebar-landmark #*-list-item > * > * > div svg, #user-settings-sidebar-landmark #*-list-item > * > * > * svg { color: ${own("--text-4", "#717aa2")}; }
+#user-settings-sidebar-landmark #*-list-item > div:first-child > * > * > div { color: ${own("--text-3", "#a9b1d6")}; }
+#user-settings-sidebar-landmark #*-list-item > div:first-child > * svg { color: ${own("--text-3", "#a9b1d6")}; }
+`;
 
 writeFileSync(outPath, css);
 
