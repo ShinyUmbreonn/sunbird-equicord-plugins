@@ -373,14 +373,16 @@
 #app-body { border-width: 0; }
 #channel-sidebar-resize { opacity: 0; } /* its line; it still drags */
 :root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
-/* the list is 72px with centered icons, so 8px leaves them where midnight's are; 106% takes it past the row the user card had */
-#rail-nav { margin: 0 0 12px 8px; height: 106%; padding-top: 12px; }
+/* the list is 72px with centered icons, so 8px leaves them where midnight's are. Discord ends the box
+   it is in where the user card starts, which is higher in a call or a stream; that box has no ID, but its layout node takes a
+   min-height. The list then shrinks to leave its margin */
+#app-body > node { min-height: 100%; }
+#rail-nav { margin: 0 0 12px 8px; height: 100%; min-height: 0; flex-shrink: 1; padding-top: 12px; }
 /* the fades at the list's ends are square boxes, wider than the card */
 #rail-nav { overflow: hidden; }
 #rail, #rail-list { border-radius: var(--param-round); overflow: hidden; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
-#channels { padding-bottom: 0; } /* room Discord keeps for the user card, which is below the list here and not over it */
 /* the server banner: round like the card's top, and as wide as the card, which is 16px less than Discord made it. The name on it
    is --white, which midnight makes dark for text on the accent color, so it takes the color it has with no banner */
 #sidebar-nav { overflow: hidden; }

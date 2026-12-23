@@ -221,7 +221,10 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
   `#app-body > div > #*user*` (its full ID is not recorded): `left: 72px; right: 0; width: auto` starts it after the server list.
 - `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it (`92%` leaves room for the
   user card).
-- `#channels` has bottom padding for the user card that lies over it. With the card moved below the list, set `padding-bottom: 0`.
+- `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. Keep it: the card
+  grows in a call or a stream, and the last channels would be stuck behind it.
+- `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { min-height: 100%; }` makes it full
+  height; a `height` on `#app-body > div` does not.
 - There is no `calc()`, so spacing that depends on another value is a fixed number.
 - The title bar paints before the panels, so the panels cover whatever of `#inbox` hangs below a short bar (`overflow:
   visible` on `#title-bar`, `#title-bar-strip` and `#app-title` changes nothing, and there is no `z-index`). The button sits
