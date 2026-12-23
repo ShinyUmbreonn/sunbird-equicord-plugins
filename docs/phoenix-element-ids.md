@@ -218,11 +218,12 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
   the card inside it (`#profile-theme`) instead.
 - `#user-panels` spans under the server list and the channel list. A left margin puts the card under the
   channel list, but the box around it still lies over the server list and takes the clicks there. That box is
-  `#app-body > div > #*user*` (its full ID is not recorded): `left: 72px; right: 0; width: auto` starts it after the server list.
-- `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it (`92%` leaves room for the
-  user card).
-- `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. Keep it: the card
-  grows in a call or a stream, and the last channels would be stuck behind it.
+  `#app-body > div > #*user*` (its full ID is not recorded): `left: 82px; right: 0; width: auto` starts it after the server list.
+- `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it, but leave it at `100%`:
+  its lists already end where the user card's box starts.
+- `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. It shortens the
+  list rather than adding room to scroll, so it is right only with `#sidebar-nav` at full height. Both lists follow the card as it
+  grows in a call or a stream, a margin on `#user-panels` included.
 - `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { min-height: 100%; }` makes it full
   height; a `height` on `#app-body > div` does not.
 - There is no `calc()`, so spacing that depends on another value is a fixed number.
