@@ -252,6 +252,10 @@ ${tokenLines}
 /* the channel list runs on behind the user card, and Discord ends what is in it where that box starts, however tall the card is. So
    the gap between them is in the box: its color, and a margin over the card */
 #user-panels { margin: ${gap} 0 4px 7px; width: auto; }
+/* that end is a straight cut, so its round corners are drawn over it from the card: a ring in the gap's color, then the border's line.
+   A ring's inner corner is its outer one less its width and there is no calc(), so this is 16px whatever the roundness setting */
+#user-panels::before { content: ""; position: absolute; left: -9px; right: -9px; top: -53px; height: 48px; border: 8px solid ${own("--bg-3", "#16161d")}; border-top-width: 0; border-radius: 0 0 24px 24px; }
+#user-panels::after { content: ""; position: absolute; left: -1px; right: -1px; top: -53px; height: 40px; border: var(--param-borders) solid ${edge}; border-top-width: 0; border-radius: 0 0 16px 16px; }
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 ${gap}; }
