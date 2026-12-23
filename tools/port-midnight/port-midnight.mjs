@@ -221,11 +221,14 @@ ${tokenLines}
 #app-body { border-width: 0; }
 #channel-sidebar-resize { opacity: 0; } /* its line; it still drags */
 :root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
-/* the list is 72px with centered icons, so 8px leaves them where midnight's are; 107% takes it past the row the user card had */
-#rail-nav { margin: 0 0 ${gap} 8px; height: 107%; padding-top: ${gap}; }
+/* the list is 72px with centered icons, so 8px leaves them where midnight's are; 106% takes it past the row the user card had */
+#rail-nav { margin: 0 0 ${gap} 8px; height: 106%; padding-top: ${gap}; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
-#user-panels { margin: 0 -8px 4px 81px; width: auto; } /* follows the channel list as it is dragged wider */
+/* the box the user card is in lies over the end of the server list and takes its clicks, so it starts after the list. It has an
+   ID with "user" in it. It follows the channel list as that is dragged wider */
+#app-body > div > #*user* { left: 72px; right: 0; width: auto; }
+#user-panels { margin: 0 0 4px 17px; width: auto; }
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 ${gap}; }

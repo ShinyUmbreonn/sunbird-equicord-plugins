@@ -216,7 +216,9 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `#chat-pane`, `#channel-header`, `#friends-main` and the asides take margins as you would expect, except that the side
   panels run to the window edge with their card inset inside, so a right margin on `#dm-profile-aside` does nothing. Style
   the card inside it (`#profile-theme`) instead.
-- `#user-panels` spans under the server list and the channel list. A left margin and a width put it under the channel list.
+- `#user-panels` spans under the server list and the channel list. A left margin puts the card under the
+  channel list, but the box around it still lies over the server list and takes the clicks there. That box is
+  `#app-body > div > #*user*` (its full ID is not recorded): `left: 72px; right: 0; width: auto` starts it after the server list.
 - `bottom` on `#sidebar-nav` moves it up rather than resizing it. A percentage `height` resizes it (`92%` leaves room for the
   user card).
 - There is no `calc()`, so spacing that depends on another value is a fixed number.
