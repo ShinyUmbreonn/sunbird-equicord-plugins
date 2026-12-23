@@ -18,7 +18,7 @@ folder), then pick it in the Themes tab. Don't also turn on the **ClientTheme** 
 | "panel separation": every panel a card (`--background-base-lower`, `--radius-lg`, `--border-thickness`, `--border-subtle`) with `--gap` between | The same cards on Phoenix's element IDs ([`docs/phoenix-element-ids.md`](../docs/phoenix-element-ids.md)); spacing fixed at the gap, since element rules have no `calc()` |
 | `--small-user-panel: on` | The server list full height beside the channel list, with the user card under the channel list |
 | `--font: 'figtree'` | Figtree in four weights standing in for Discord's main font |
-| `--custom-dms-icon: custom` | A moon on the home button |
+| `--custom-dms-icon: custom` | Midnight's moon icon on the home button, drawn as two circles read from its SVG, at the size and color of the selected state |
 | `--top-bar-height`, `--top-bar-button-position: titlebar` | A thin top bar with Phoenix's title, buttons and inbox hidden. Settings bring them back |
 | `--border-thickness` | A setting |
 | Discord's `--radius-lg` | A setting (16px by default) |
@@ -36,3 +36,7 @@ are clipped.
 
 Don't drop midnight's original `.theme.css` into the folder. It uses the same variable names as Phoenix (`--bg-1`, `--text-3`
 and so on) with different meanings, so the colors come out wrong.
+
+The moon is the outline of [Font Awesome Free](https://fontawesome.com/license/free)'s solid moon icon (CC BY 4.0), which
+midnight uses. Phoenix cannot tell whether the home button is selected, so it always looks selected. On a narrow channel list
+the user card has no room left for your name; drag the list wider.

@@ -14,5 +14,6 @@ node port-midnight.mjs --theme midnight-tokyo-night.theme.css --midnight midnigh
   to `#rrggbb` and `rgba()`, which is all Phoenix's theme parser reads.
 - Midnight marks the Discord color variables it does not use with `lime`, `magenta` and so on. Phoenix may use them, so they are
   left at its defaults.
+- `lib/svg-crescent.mjs` reads a crescent SVG icon as two circles, which element rules can draw. Other icon shapes are reported as not ported.
 - Layout rules are written against Phoenix's element IDs, each beside the midnight selector it stands for. Another flavor
   changes colors and options, but the layout is this script's, written for `--small-user-panel: on` and midnight 2.1.

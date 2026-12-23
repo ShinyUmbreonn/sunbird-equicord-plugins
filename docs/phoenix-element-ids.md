@@ -226,3 +226,6 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `content` takes a literal character, not an escape (`"☾"`, not `"\263E"`).
 - A `@param` switch is `1` or `0` and a select is its picked text, and both work inside property values, so
   `opacity: var(--param-x)` and `border-radius: var(--param-round)` make a setting out of a rule.
+- An added `::before` or `::after` box takes `left` and `top` but no margin. With a round `border-radius` it is a circle.
+- `#home-face svg { display: none }` misses the logo on Discord builds from 2026-12-11; `#home-face > div { opacity: 0 }` hides it.
+- The gaps between panels show `#app-body`'s background.

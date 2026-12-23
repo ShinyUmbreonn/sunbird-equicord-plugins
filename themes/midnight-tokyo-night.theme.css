@@ -22,7 +22,7 @@
     --ui-border-color: rgba(0, 0, 0, 0.3);
 
     /* midnight's token map (@container root style(--colors: on)), evaluated against this flavor's palette:
-       310 tokens; 137 that midnight marks unused with lime/magenta/etc. are left out */
+       312 tokens; 136 that midnight marks unused with lime/magenta/etc. are left out */
     --app-frame-background: #16161d;
     --app-frame-border: rgba(0, 0, 0, 0.3);
     --app-message-embed-secondary-text: #c0caf5;
@@ -89,6 +89,7 @@
     --content-inventory-overlay-text-primary: #c0caf5;
     --content-inventory-overlay-text-secondary: #a9b1d6;
     --control-brand-foreground: #78a0f7;
+    --control-brand-foreground-new: #78a0f7;
     --control-connect-background-active: #4470cf;
     --control-connect-background-default: #537fdf;
     --control-connect-background-hover: #648fed;
@@ -289,6 +290,7 @@
     --scrollbar-auto-track: rgba(0, 0, 0, 0);
     --scrollbar-thin-thumb: #32364e;
     --scrollbar-thin-track: rgba(0, 0, 0, 0);
+    --slider-indicator-background: #78a0f7;
     --slider-track-background: #262a3b;
     --spine-default: #414868;
     --status-danger: #f7788f;
@@ -363,9 +365,12 @@
 
 /* .sidebar { margin: 0 gap gap gap }, .guilds { margin-right: gap }: the server list, then the channel list above the user card.
    --small-user-panel: on makes the user card as wide as the channel list and the server list full height beside it. */
-#rail-nav { margin: 0 12px 12px 12px; }
+/* .app's own background shows in the gaps: --app-frame-background */
+#app-body, #app-title { background: #16161d; }
+/* the list is 72px with centered icons, so 8px leaves them where midnight's are; 107% takes it past the row the user card had */
+#rail-nav { margin: 0 0 12px 8px; height: 107%; padding-top: 12px; }
 #sidebar-nav { margin: 0 0 0 16px; height: 92%; }
-#user-panels { margin: 0 0 12px 80px; width: 287px; }
+#user-panels { margin: 0 -10px 12px 81px; width: auto; } /* follows the channel list as it is dragged wider */
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 12px; }
@@ -373,8 +378,13 @@
 #friends-main { margin: 0 12px 12px; }
 #friends-header { margin-bottom: 12px; }
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: 12px 12px 12px 0; }
+#member-list-aside { width: 253px; } /* its right margin does nothing, so the width makes the gap */
 
-/* --custom-dms-icon: custom: midnight's moon in place of the Discord logo on the home button */
-#home-face { background: #78a0f7; border-radius: 14px; align-items: center; justify-content: center; }
+/* --custom-dms-icon: custom: https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg, 18.7px in the 40px button (65% box, --dms-icon-svg-size 90%, selected scale 0.8), as two circles
+   that cover 99.5% of the outline: the moon, and the button's color cut out of it. The icon color is
+   --dms-icon-color-after (the button selected), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
+#home-face { background: #78a0f7; border-radius: 14px; }
 #home-face svg { display: none; }
-#home-face::before { content: "☾"; font-size: 28px; font-weight: 700; color: #ffffff; }
+#home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
+#home-face::before { content: ""; position: absolute; left: 11.63px; top: 10.64px; width: 18.72px; height: 18.72px; border-radius: 9.36px; background: #16161d; }
+#home-face::after { content: ""; position: absolute; left: 19.13px; top: 10.65px; width: 14.67px; height: 14.67px; border-radius: 7.33px; background: #78a0f7; }
