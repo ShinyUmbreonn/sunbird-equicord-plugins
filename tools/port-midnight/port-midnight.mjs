@@ -205,7 +205,8 @@ ${tokenLines}
 #app-body, #app-title { background: ${frame}; }
 /* the list is 72px with centered icons, so 8px leaves them where midnight's are; 107% takes it past the row the user card had */
 #rail-nav { margin: 0 0 ${gap} 8px; height: 107%; padding-top: ${gap}; }
-#sidebar-nav { margin: 0 0 0 16px; height: 92%; }
+/* shrinks by its left margin, or its right border ends up under the resize handle */
+#sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
 #user-panels { margin: 0 -10px ${gap} 81px; width: auto; } /* follows the channel list as it is dragged wider */
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
