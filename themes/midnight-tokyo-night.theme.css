@@ -416,10 +416,23 @@
 /* the number on a server's ping badge: Phoenix paints it white whatever --badge-notification-text says. Midnight's is --bg-3 */
 #guild #* > * > div, #udm #* > * > div { color: #16161d; }
 
-/* the friends page. With midnight's gaps it ran past the window's edge, and Phoenix draws a scrollbar under the tabs as soon as they
-   don't fit, which they don't in half a screen: so it fits its space, and the tabs are a little narrower */
+/* the friends page. With midnight's gaps it ran past the window's edge, so it fits its space. Its header is a card of its own, as
+   midnight's is. #el* is that header (its ID starts so; #friends-header is not on its path): the tabs keep their 8px corners, and
+   the dot before them is lost with corners larger than it is */
 #friends-main { width: auto; min-width: 0; flex-shrink: 1; }
-#friends-main > *:not(#friends-tab-panel) > * > * > * > * > div { padding: 0 6px; }
+#friends-main, #friends-main > div { background: #16161d; }
+#friends-main > div { margin-top: 12px; }
+#friends-main > #el*::box { border-radius: var(--param-round); border-width: var(--param-borders); border-color: rgba(0, 0, 0, 0.3); }
+#friends-main > #el* > *::box { border-radius: 2px; border-width: 0; }
+#friends-main > #el* > * > * > * > *::box { border-radius: 8px; }
+/* Phoenix draws a white scrollbar under the tabs when they don't fit, and at times when they do, and no rule reaches it. So the box
+   they scroll in is taller than the header and the bar at its end is under the list below. The bar takes room only while it is there,
+   so nothing may be centered in that box: it starts at the top, and the offsets put the title, icon, dot and tabs on one line. The
+   icon and the tabs are a box in a box, which take an offset twice */
+#friends-main > #el* > div { height: 80px; align-self: flex-start; align-items: flex-start; padding-top: 8px; }
+#friends-main > #el* > div > * > node { margin-top: 24px; top: -18px; }
+#friends-main > #el* > div > * > * > node { top: -6px; }
+#friends-main > #el* > * > * > * > * > div { padding: 0 6px; position: relative; top: 6px; }
 
 /* names in the DM list, and Nitro, Shop and Quests above it: midnight's --text-4, where Phoenix uses --text-muted. Rules cannot tell
    the open DM, so its name is this color too. The NEW tag keeps its own. Message Requests has no ID of its own and stays muted */
