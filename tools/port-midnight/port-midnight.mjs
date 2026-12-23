@@ -267,6 +267,13 @@ ${homeButton.trimEnd()}
 #friends-main { width: auto; min-width: 0; flex-shrink: 1; }
 #friends-main > *:not(#friends-tab-panel) > * > * > * > * > div { padding: 0 6px; }
 
+/* names in the DM list, and Nitro, Shop and Quests above it: midnight's --text-4, where Phoenix uses --text-muted. Rules cannot tell
+   the open DM, so its name is this color too. The NEW tag keeps its own. Message Requests has no ID of its own and stays muted */
+#dm-list #dm > div { color: ${own("--text-4", "#717aa2")}; }
+#dm-list #dm-nitro-row, #dm-list #dm-* > * > * > div { color: ${own("--text-4", "#717aa2")}; }
+#dm-list #dm-* > * > * > * > * > * > div { color: ${own("--bg-3", "#16161d")}; }
+#dm-list #*quest*::text { color: ${own("--text-4", "#717aa2")}; }
+
 /* user settings. Midnight's sidebar is --bg-3 with its search box in --bg-4, its rows --text-4 and the open one --text-3. Phoenix
    draws rows, the links under the open row and the group headings all in --text-muted, so the rows are picked by their place:
    only the open row is wrapped in a div of its own */
