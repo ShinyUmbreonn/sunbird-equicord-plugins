@@ -259,6 +259,14 @@ ${tokenLines}
 
 ${homeButton.trimEnd()}
 
+/* the number on a server's ping badge: Phoenix paints it white whatever --badge-notification-text says. Midnight's is --bg-3 */
+#guild #* > * > div, #udm #* > * > div { color: ${own("--bg-3", "#16161d")}; }
+
+/* the friends page. With midnight's gaps it ran past the window's edge, and Phoenix draws a scrollbar under the tabs as soon as they
+   don't fit, which they don't in half a screen: so it fits its space, and the tabs are a little narrower */
+#friends-main { width: auto; min-width: 0; flex-shrink: 1; }
+#friends-main > *:not(#friends-tab-panel) > * > * > * > * > div { padding: 0 6px; }
+
 /* user settings. Midnight's sidebar is --bg-3 with its search box in --bg-4, its rows --text-4 and the open one --text-3. Phoenix
    draws rows, the links under the open row and the group headings all in --text-muted, so the rows are picked by their place:
    only the open row is wrapped in a div of its own */
