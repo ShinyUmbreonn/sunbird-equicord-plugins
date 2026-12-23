@@ -243,3 +243,5 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - User settings: `#user-settings-sidebar-landmark` is the whole left column, `#user-settings-sidebar` the list in it, and each
   row is `#*-list-item`. The open row is wrapped in a `div` of its own (`> div:first-child`), which tells it from the others.
   The page is `#user-settings-content`.
+- In a DM call `#dm-call-player-content` is the black box, and `#channel-header` is inside it, so
+  `#dm-call-player-content #channel-header` styles the bar during calls only.

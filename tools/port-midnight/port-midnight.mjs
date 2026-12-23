@@ -287,6 +287,13 @@ ${homeButton.trimEnd()}
 #dm-list #dm-* > * > * > * > * > * > div { color: ${own("--bg-3", "#16161d")}; }
 #dm-list #*quest*::text { color: ${own("--text-4", "#717aa2")}; }
 
+/* a call in a DM: midnight's .callContainer is one black card with the titlebar on it. Phoenix gives that bar greys of its own;
+   midnight's icons are --text-4. The search box's fill is out of reach, so its outline takes the fill's color */
+#dm-call-player-content { margin: 0 12px; width: auto; border: var(--param-borders) solid ${edge}; border-radius: var(--param-round); overflow: hidden; }
+#dm-call-player-content #channel-header { background: #000000; border-width: 0; margin: 0; }
+#dm-call-player-content #channel-header::box { border-color: ${own("--bg-3", "#16161d")}; }
+#dm-call-player-content #channel-header::icon { color: ${own("--text-4", "#717aa2")}; }
+
 /* user settings. Midnight's sidebar is --bg-3 with its search box in --bg-4, its rows --text-4 and the open one --text-3. Phoenix
    draws rows, the links under the open row and the group headings all in --text-muted, so the rows are picked by their place:
    only the open row is wrapped in a div of its own */
