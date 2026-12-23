@@ -18,7 +18,7 @@ folder), then pick it in the Themes tab. Don't also turn on the **ClientTheme** 
 | "panel separation": every panel a card (`--background-base-lower`, `--radius-lg`, `--border-thickness`, `--border-subtle`) with `--gap` between | The same cards on Phoenix's element IDs ([`docs/phoenix-element-ids.md`](../docs/phoenix-element-ids.md)); spacing fixed at the gap, since element rules have no `calc()` |
 | `--small-user-panel: on` | The server list full height beside the channel list, with the user card under the channel list |
 | `--font: 'figtree'` | Figtree in four weights standing in for Discord's main font |
-| `--custom-dms-icon: custom` | Midnight's moon icon on the home button, drawn as two circles read from its SVG, at the size and color of the selected state |
+| `--custom-dms-icon: custom` | Midnight's moon icon on the home button, from its SVG as a one-glyph font, with Midnight's hover color and size. It does not turn, and Phoenix cannot show it as selected |
 | `--top-bar-height`, `--top-bar-button-position: titlebar` | A thin top bar with Phoenix's title, buttons and inbox hidden. Settings bring them back |
 | `--border-thickness` | A setting |
 | Discord's `--radius-lg` | A setting (16px by default) |

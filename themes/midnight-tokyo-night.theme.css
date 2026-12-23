@@ -387,11 +387,14 @@
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: 12px 12px 12px 0; }
 #member-list-aside { width: 253px; height: 97%; } /* its right and bottom margins do nothing, so its size makes the gaps */
 
-/* --custom-dms-icon: custom: https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg, 23.4px in the 40px button (65% box, --dms-icon-svg-size 90%), as two circles
-   that cover 99.5% of the outline: the moon, and the button's color cut out of it. The icon color is
-   --dms-icon-color-before (the button not selected, so any server), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
-#home-face, #home-face:hover { background: #212331; border-radius: 14px; }
+/* --custom-dms-icon: custom: https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg, as the one glyph of a font (65% box, --dms-icon-svg-size 90%).
+   Only a container with an ID takes :hover, and it reaches nothing inside it. So #home draws the button as it is, and
+   #home-face over it is the hovered one, there but clear until it is hovered. Phoenix cannot tell the selected state, and the
+   turn midnight gives the icon has no counterpart in element rules. Font Awesome Free 5, CC BY 4.0 */
+@font-face { font-family: "Midnight Icons"; src: url("fonts/MidnightIcons.ttf"); }
+#home::before { content: "☾"; position: absolute; left: 16px; top: 0; width: 40px; height: 40px; border-radius: 14px; background: #212331; font-family: "Midnight Icons"; font-size: 23.4px; line-height: 40px; padding-left: 8.3px; color: #717aa2; }
+#home-face { background: #78a0f7; border-radius: 14px; opacity: 0; }
+#home-face:hover { background: #78a0f7; opacity: 1; }
 #home-face svg { display: none; }
 #home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
-#home-face::before { content: ""; position: absolute; left: 9.54px; top: 8.3px; width: 23.4px; height: 23.4px; border-radius: 11.7px; background: #717aa2; }
-#home-face::after { content: ""; position: absolute; left: 18.91px; top: 8.32px; width: 18.33px; height: 18.33px; border-radius: 9.17px; background: #212331; }
+#home-face::before { content: "☾"; position: absolute; left: 0; top: 0; width: 40px; height: 40px; font-family: "Midnight Icons"; font-size: 18.72px; line-height: 40px; padding-left: 10.64px; color: #16161d; }

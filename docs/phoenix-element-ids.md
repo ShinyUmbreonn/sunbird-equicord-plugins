@@ -223,6 +223,9 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - The title bar paints before the panels, so the panels cover whatever of `#inbox` hangs below a short bar (`overflow:
   visible` on `#title-bar`, `#title-bar-strip` and `#app-title` changes nothing, and there is no `z-index`). The button sits
   in a `Clickable` wrapper with no ID, so its size cannot be set either.
+- `:hover` reaches nothing inside its container, not even its own `::before`. To change those on hover, draw the hovered look on
+  the container with `opacity: 0`, set `opacity: 1` on `:hover`, and draw the normal look on a container behind it.
+- An icon can be text: a font the theme brings, used with `font-family` on `::before`, draws at any size and color.
 - `content` takes a literal character, not an escape (`"☾"`, not `"\263E"`).
 - A `@param` switch is `1` or `0` and a select is its picked text, and both work inside property values, so
   `opacity: var(--param-x)` and `border-radius: var(--param-round)` make a setting out of a rule.

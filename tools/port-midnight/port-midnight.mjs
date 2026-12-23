@@ -16,9 +16,12 @@
 //    written against Phoenix's element IDs (docs/phoenix-element-ids.md), each next to the Midnight selector it
 //    stands for. Spacing is fixed at midnight's `--gap`, because element rules have no calc().
 //  - OPTIONS: the flavor's option block is read, and each option is reported as ported, fixed or not applicable.
-import { readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { evaluate, format, splitTop } from "./lib/css-colors.mjs";
-import { crescent } from "./lib/svg-crescent.mjs";
 
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
 const themePath = arg("theme"), midnightPath = arg("midnight"), outPath = arg("out");
@@ -106,44 +109,51 @@ const card = tok("background-base-lower", "#1a1b26"), frame = tok("app-frame-bac
 
 // ---- the home button: --custom-dms-icon, --dms-icon-svg-url, --dms-icon-svg-size and the two colors -------------
 // Midnight masks an SVG over the button: a box 65% of it, the SVG at --dms-icon-svg-size of that. Element rules take
-// no image and Phoenix does not draw a font of the theme's for a `content` glyph, so the icon is drawn the one way they
-// can: the SVG's outline is read as two circles (lib/svg-crescent.mjs), one in the icon's color and one over it in the
-// button's, each a box with a round `border-radius`.
+// no image, but they do take text in a font the theme brings, so the SVG becomes a font of one glyph (lib/icon-font.py,
+// which needs python3 with fontTools), written to fonts/ beside the theme.
 const dms = themeBody.get("--custom-dms-icon") ?? "custom";
 const iconColor = (name, fallback) => { const c = evaluate(themeBody.get(name) ?? fallback, env); return c ? format(c) : "#ffffff"; };
 const FACE = 40; // the home button's px at 100% zoom, measured: an added box takes left/top but no margin, so this places them
-// the button as it is outside the DMs. Opaque, as one of the circles is the button's color: background-mod-subtle over the card
+// the button as it is outside the DMs: background-mod-subtle over the card
 const faceColor = (() => {
   const top = evaluate(tok("background-mod-subtle", "rgba(82, 93, 128, 0.125)"), env), under = evaluate(card, env);
   return format([0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1));
 })();
+const hoverColor = tok("background-brand", "#78a0f7");
 let homeButton = "";
 const iconReport = { note: "ported" };
 if (dms === "custom") {
   const url = /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(themeBody.get("--dms-icon-svg-url") ?? "")?.[1];
   const size = Number.parseFloat(themeBody.get("--dms-icon-svg-size") ?? "90%") / 100;
-  let moon = null, why = "no icon url";
+  const fontPath = join(dirname(outPath), "fonts/MidnightIcons.ttf");
+  let why = "";
   try {
     const svg = arg("icon-svg") ? readFileSync(arg("icon-svg"), "utf8") : url && /^https:/.test(url) ? await (await fetch(url)).text() : "";
-    moon = crescent(svg);
-    if (!moon) why = "the icon is not a crescent (one circle with another cut out)";
-    else if (moon.overlap < 0.97) { why = `the two circles cover only ${(moon.overlap * 100).toFixed(1)}% of the icon`; moon = null; }
+    const tmp = mkdtempSync(join(tmpdir(), "midnight-icon-"));
+    writeFileSync(join(tmp, "icon.svg"), svg);
+    mkdirSync(dirname(fontPath), { recursive: true });
+    const run = spawnSync("python3", [fileURLToPath(new URL("./lib/icon-font.py", import.meta.url)), join(tmp, "icon.svg"), fontPath], { encoding: "utf8" });
+    rmSync(tmp, { recursive: true });
+    if (run.status !== 0) why = run.stderr?.trim().split("\n").pop() || "python3 did not run";
   } catch (e) { why = e.message.split("\n")[0]; }
-  if (moon) {
-    const px = FACE * 0.65 * size, k = px / Math.max(...moon.box);
-    const mid = [moon.origin[0] + moon.box[0] / 2, moon.origin[1] + moon.box[1] / 2];
-    const n = (v) => `${Math.round(v * 100) / 100}px`;
-    const circle = ([cx, cy, r], color) => `content: ""; position: absolute; left: ${n(FACE / 2 + (cx - mid[0] - r) * k)}; top: ${n(FACE / 2 + (cy - mid[1] - r) * k)}; width: ${n(2 * r * k)}; height: ${n(2 * r * k)}; border-radius: ${n(r * k)}; background: ${color};`;
-    homeButton = `/* --custom-dms-icon: custom: ${url ?? "the icon"}, ${px.toFixed(1)}px in the ${FACE}px button (65% box, --dms-icon-svg-size ${themeBody.get("--dms-icon-svg-size")}), as two circles
-   that cover ${(moon.overlap * 100).toFixed(1)}% of the outline: the moon, and the button's color cut out of it. The icon color is
-   --dms-icon-color-before (the button not selected, so any server), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
-#home-face, #home-face:hover { background: ${faceColor}; border-radius: 14px; }
+  if (!why) {
+    // hovered or selected, midnight also shrinks the icon
+    const scale = Number(/\.selected_[\w-]+ > \.childWrapper_[\w-]+::before\s*\{[^}]*?scale\(([\d.]+)\)/.exec(midnight)?.[1] ?? 1);
+    const px = FACE * 0.65 * size, n = (v) => `${Math.round(v * 100) / 100}px`;
+    const glyph = (size, color) => `font-family: "Midnight Icons"; font-size: ${n(size)}; line-height: ${FACE}px; padding-left: ${n((FACE - size) / 2)}; color: ${color};`;
+    homeButton = `/* --custom-dms-icon: custom: ${url ?? "the icon"}, as the one glyph of a font (65% box, --dms-icon-svg-size ${themeBody.get("--dms-icon-svg-size")}).
+   Only a container with an ID takes :hover, and it reaches nothing inside it. So #home draws the button as it is, and
+   #home-face over it is the hovered one, there but clear until it is hovered. Phoenix cannot tell the selected state, and the
+   turn midnight gives the icon has no counterpart in element rules. Font Awesome Free 5, CC BY 4.0 */
+@font-face { font-family: "Midnight Icons"; src: url("fonts/MidnightIcons.ttf"); }
+#home::before { content: "☾"; position: absolute; left: 16px; top: 0; width: ${FACE}px; height: ${FACE}px; border-radius: 14px; background: ${faceColor}; ${glyph(px, iconColor("--dms-icon-color-before", "var(--icon-subtle)"))} }
+#home-face { background: ${hoverColor}; border-radius: 14px; opacity: 0; }
+#home-face:hover { background: ${hoverColor}; opacity: 1; }
 #home-face svg { display: none; }
 #home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
-#home-face::before { ${circle(moon.outer, iconColor("--dms-icon-color-before", "var(--icon-subtle)"))} }
-#home-face::after { ${circle(moon.cut, faceColor)} }
+#home-face::before { content: "☾"; position: absolute; left: 0; top: 0; width: ${FACE}px; height: ${FACE}px; ${glyph(px * scale, iconColor("--dms-icon-color-after", "var(--white)"))} }
 `;
-    iconReport.note = `ported (two circles, ${(moon.overlap * 100).toFixed(1)}% of the outline, ${px.toFixed(1)}px)`;
+    iconReport.note = `ported (a one-glyph font, ${px.toFixed(1)}px, ${(px * scale).toFixed(1)}px hovered)`;
   } else {
     console.error(`home icon not drawn (${why}): the button keeps an empty accent face`);
     homeButton = `/* --custom-dms-icon: custom: not drawn (${why}) */\n#home-face { background: ${faceColor}; border-radius: 14px; }\n#home-face svg { display: none; }\n`;
@@ -240,7 +250,7 @@ for (const [k] of themeBody) {
     "--animations": "not applicable (CSS transitions)", "--list-item-transition": "not applicable", "--dms-icon-svg-transition": "not applicable", "--border-hover-transition": "not applicable",
     "--top-bar-height": "ported (the gap)", "--top-bar-button-position": "ported (titlebar mode; the inbox needs the buttons switch)", "--top-bar-title-position": "not applicable (title hidden)", "--subtle-top-bar-title": "not applicable",
     "--custom-window-controls": "not applicable (Phoenix draws none)", "--window-control-size": "not applicable",
-    "--custom-dms-icon": iconReport.note, "--dms-icon-svg-url": iconReport.note, "--dms-icon-svg-size": iconReport.note, "--dms-icon-color-before": "ported (the icon color)", "--dms-icon-color-after": "not ported (Phoenix cannot tell selected from not)",
+    "--custom-dms-icon": iconReport.note, "--dms-icon-svg-url": iconReport.note, "--dms-icon-svg-size": iconReport.note, "--dms-icon-color-before": "ported (the icon color)", "--dms-icon-color-after": "ported for hover (Phoenix cannot tell selected)",
     "--custom-dms-background": "off in the flavor", "--dms-background-image-url": "off in the flavor", "--dms-background-image-size": "off in the flavor", "--dms-background-color": "off in the flavor",
     "--background-image": "off in the flavor", "--background-image-url": "off in the flavor", "--transparency-tweaks": "off in the flavor", "--remove-bg-layer": "off in the flavor", "--panel-blur": "off in the flavor",
     "--blur-amount": "off in the flavor", "--bg-floating": "off in the flavor", "--custom-chatbar": "off in the flavor", "--chatbar-height": "off in the flavor", "--small-user-panel": "ported (the layout)",
