@@ -4,7 +4,7 @@ A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **14
 plugin lists. Add it in **Settings → Sunbird** as a plugin repository, and the plugins show up in the catalog beside the
 official ones.
 
-- **59 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
+- **59 rewritten** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
   theme tools, ...), written against Phoenix's own API.
 - **84 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
   51 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
@@ -25,7 +25,7 @@ npm run check   # every entry has a valid name, its file, and a matching sha256
 ```
 
 `dist/external.json` is the index: `name`, `description`, `url` (relative), `sha256`, and a `warning` where features are missing.
-When a hand-written port exists for a plugin, the bridged copy is left out so the two never run together.
+When a rewritten port exists for a plugin, the bridged copy is left out so the two never run together.
 
 ## Status and licence
 
