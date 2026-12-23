@@ -228,4 +228,9 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
   `opacity: var(--param-x)` and `border-radius: var(--param-round)` make a setting out of a rule.
 - An added `::before` or `::after` box takes `left` and `top` but no margin. With a round `border-radius` it is a circle.
 - `#home-face svg { display: none }` misses the logo on Discord builds from 2026-12-11; `#home-face > div { opacity: 0 }` hides it.
-- The gaps between panels show `#app-body`'s background.
+- The gaps between panels show `#app-body`'s background beside the channel list only. Around the chat and the side panels
+  they show containers with no ID that paint `background-base-lower`. Recolor those with `background-tint` on
+  `#app-body > div:not([id])` and the two levels below it: a `background` there also covers the end of a server list made
+  taller than its row.
+- `--app-frame-border` is the outline around everything beside the server list.
+- `#member-list-aside` ignores its bottom margin as well as its right one. A `height` of `97%` leaves the gap.

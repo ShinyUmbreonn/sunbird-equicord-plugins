@@ -112,7 +112,11 @@ const card = tok("background-base-lower", "#1a1b26"), frame = tok("app-frame-bac
 const dms = themeBody.get("--custom-dms-icon") ?? "custom";
 const iconColor = (name, fallback) => { const c = evaluate(themeBody.get(name) ?? fallback, env); return c ? format(c) : "#ffffff"; };
 const FACE = 40; // the home button's px at 100% zoom, measured: an added box takes left/top but no margin, so this places them
-const faceColor = tok("background-brand", "#78a0f7");
+// the button as it is outside the DMs. Opaque, as one of the circles is the button's color: background-mod-subtle over the card
+const faceColor = (() => {
+  const top = evaluate(tok("background-mod-subtle", "rgba(82, 93, 128, 0.125)"), env), under = evaluate(card, env);
+  return format([0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1));
+})();
 let homeButton = "";
 const iconReport = { note: "ported" };
 if (dms === "custom") {
@@ -126,19 +130,17 @@ if (dms === "custom") {
     else if (moon.overlap < 0.97) { why = `the two circles cover only ${(moon.overlap * 100).toFixed(1)}% of the icon`; moon = null; }
   } catch (e) { why = e.message.split("\n")[0]; }
   if (moon) {
-    // the selected state, whose color is used below, also shrinks the icon
-    const scale = Number(/\.selected_[\w-]+ > \.childWrapper_[\w-]+::before\s*\{[^}]*?scale\(([\d.]+)\)/.exec(midnight)?.[1] ?? 1);
-    const px = FACE * 0.65 * size * scale, k = px / Math.max(...moon.box);
+    const px = FACE * 0.65 * size, k = px / Math.max(...moon.box);
     const mid = [moon.origin[0] + moon.box[0] / 2, moon.origin[1] + moon.box[1] / 2];
     const n = (v) => `${Math.round(v * 100) / 100}px`;
     const circle = ([cx, cy, r], color) => `content: ""; position: absolute; left: ${n(FACE / 2 + (cx - mid[0] - r) * k)}; top: ${n(FACE / 2 + (cy - mid[1] - r) * k)}; width: ${n(2 * r * k)}; height: ${n(2 * r * k)}; border-radius: ${n(r * k)}; background: ${color};`;
-    homeButton = `/* --custom-dms-icon: custom: ${url ?? "the icon"}, ${px.toFixed(1)}px in the ${FACE}px button (65% box, --dms-icon-svg-size ${themeBody.get("--dms-icon-svg-size")}, selected scale ${scale}), as two circles
+    homeButton = `/* --custom-dms-icon: custom: ${url ?? "the icon"}, ${px.toFixed(1)}px in the ${FACE}px button (65% box, --dms-icon-svg-size ${themeBody.get("--dms-icon-svg-size")}), as two circles
    that cover ${(moon.overlap * 100).toFixed(1)}% of the outline: the moon, and the button's color cut out of it. The icon color is
-   --dms-icon-color-after (the button selected), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
-#home-face { background: ${faceColor}; border-radius: 14px; }
+   --dms-icon-color-before (the button not selected, so any server), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
+#home-face, #home-face:hover { background: ${faceColor}; border-radius: 14px; }
 #home-face svg { display: none; }
 #home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
-#home-face::before { ${circle(moon.outer, iconColor("--dms-icon-color-after", "var(--white)"))} }
+#home-face::before { ${circle(moon.outer, iconColor("--dms-icon-color-before", "var(--icon-subtle)"))} }
 #home-face::after { ${circle(moon.cut, faceColor)} }
 `;
     iconReport.note = `ported (two circles, ${(moon.overlap * 100).toFixed(1)}% of the outline, ${px.toFixed(1)}px)`;
@@ -203,11 +205,17 @@ ${tokenLines}
    --small-user-panel: on makes the user card as wide as the channel list and the server list full height beside it. */
 /* .app's own background shows in the gaps: --app-frame-background */
 #app-body, #app-title { background: ${frame}; }
+/* the containers behind the chat and the side panels paint background-base-lower, the cards' color, so the gaps there would not
+   show. The tint only recolors what Discord painted: a background would also cover the end of the server list */
+#app-body > div:not([id]), #app-body > div > div:not([id]), #app-body > div > div > div:not([id]) { background-tint: ${frame}; border-width: 0; }
+#app-body { border-width: 0; }
+#channel-sidebar-resize { opacity: 0; } /* its line; it still drags */
+:root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
 /* the list is 72px with centered icons, so 8px leaves them where midnight's are; 107% takes it past the row the user card had */
 #rail-nav { margin: 0 0 ${gap} 8px; height: 107%; padding-top: ${gap}; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
-#user-panels { margin: 0 -10px ${gap} 81px; width: auto; } /* follows the channel list as it is dragged wider */
+#user-panels { margin: 0 -8px 4px 81px; width: auto; } /* follows the channel list as it is dragged wider */
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 ${gap}; }
@@ -215,7 +223,7 @@ ${tokenLines}
 #friends-main { margin: 0 ${gap} ${gap}; }
 #friends-header { margin-bottom: ${gap}; }
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: ${gap} ${gap} ${gap} 0; }
-#member-list-aside { width: 253px; } /* its right margin does nothing, so the width makes the gap */
+#member-list-aside { width: 253px; height: 97%; } /* its right and bottom margins do nothing, so its size makes the gaps */
 
 ${homeButton}`;
 
@@ -232,7 +240,7 @@ for (const [k] of themeBody) {
     "--animations": "not applicable (CSS transitions)", "--list-item-transition": "not applicable", "--dms-icon-svg-transition": "not applicable", "--border-hover-transition": "not applicable",
     "--top-bar-height": "ported (the gap)", "--top-bar-button-position": "ported (titlebar mode; the inbox needs the buttons switch)", "--top-bar-title-position": "not applicable (title hidden)", "--subtle-top-bar-title": "not applicable",
     "--custom-window-controls": "not applicable (Phoenix draws none)", "--window-control-size": "not applicable",
-    "--custom-dms-icon": iconReport.note, "--dms-icon-svg-url": iconReport.note, "--dms-icon-svg-size": iconReport.note, "--dms-icon-color-before": "not ported (Phoenix cannot tell selected from not)", "--dms-icon-color-after": "ported (the glyph color)",
+    "--custom-dms-icon": iconReport.note, "--dms-icon-svg-url": iconReport.note, "--dms-icon-svg-size": iconReport.note, "--dms-icon-color-before": "ported (the icon color)", "--dms-icon-color-after": "not ported (Phoenix cannot tell selected from not)",
     "--custom-dms-background": "off in the flavor", "--dms-background-image-url": "off in the flavor", "--dms-background-image-size": "off in the flavor", "--dms-background-color": "off in the flavor",
     "--background-image": "off in the flavor", "--background-image-url": "off in the flavor", "--transparency-tweaks": "off in the flavor", "--remove-bg-layer": "off in the flavor", "--panel-blur": "off in the flavor",
     "--blur-amount": "off in the flavor", "--bg-floating": "off in the flavor", "--custom-chatbar": "off in the flavor", "--chatbar-height": "off in the flavor", "--small-user-panel": "ported (the layout)",

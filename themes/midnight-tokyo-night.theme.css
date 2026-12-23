@@ -367,11 +367,17 @@
    --small-user-panel: on makes the user card as wide as the channel list and the server list full height beside it. */
 /* .app's own background shows in the gaps: --app-frame-background */
 #app-body, #app-title { background: #16161d; }
+/* the containers behind the chat and the side panels paint background-base-lower, the cards' color, so the gaps there would not
+   show. The tint only recolors what Discord painted: a background would also cover the end of the server list */
+#app-body > div:not([id]), #app-body > div > div:not([id]), #app-body > div > div > div:not([id]) { background-tint: #16161d; border-width: 0; }
+#app-body { border-width: 0; }
+#channel-sidebar-resize { opacity: 0; } /* its line; it still drags */
+:root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
 /* the list is 72px with centered icons, so 8px leaves them where midnight's are; 107% takes it past the row the user card had */
 #rail-nav { margin: 0 0 12px 8px; height: 107%; padding-top: 12px; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
-#user-panels { margin: 0 -10px 12px 81px; width: auto; } /* follows the channel list as it is dragged wider */
+#user-panels { margin: 0 -8px 4px 81px; width: auto; } /* follows the channel list as it is dragged wider */
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 12px; }
@@ -379,13 +385,13 @@
 #friends-main { margin: 0 12px 12px; }
 #friends-header { margin-bottom: 12px; }
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: 12px 12px 12px 0; }
-#member-list-aside { width: 253px; } /* its right margin does nothing, so the width makes the gap */
+#member-list-aside { width: 253px; height: 97%; } /* its right and bottom margins do nothing, so its size makes the gaps */
 
-/* --custom-dms-icon: custom: https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg, 18.7px in the 40px button (65% box, --dms-icon-svg-size 90%, selected scale 0.8), as two circles
+/* --custom-dms-icon: custom: https://refact0r.github.io/midnight-discord/assets/Font_Awesome_5_solid_moon.svg, 23.4px in the 40px button (65% box, --dms-icon-svg-size 90%), as two circles
    that cover 99.5% of the outline: the moon, and the button's color cut out of it. The icon color is
-   --dms-icon-color-after (the button selected), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
-#home-face { background: #78a0f7; border-radius: 14px; }
+   --dms-icon-color-before (the button not selected, so any server), as Phoenix cannot tell selected. Font Awesome Free 5, CC BY 4.0 */
+#home-face, #home-face:hover { background: #212331; border-radius: 14px; }
 #home-face svg { display: none; }
 #home-face > div { opacity: 0; } /* builds that paint the logo with Mana's own icon element, which the svg rule misses */
-#home-face::before { content: ""; position: absolute; left: 11.63px; top: 10.64px; width: 18.72px; height: 18.72px; border-radius: 9.36px; background: #16161d; }
-#home-face::after { content: ""; position: absolute; left: 19.13px; top: 10.65px; width: 14.67px; height: 14.67px; border-radius: 7.33px; background: #78a0f7; }
+#home-face::before { content: ""; position: absolute; left: 9.54px; top: 8.3px; width: 23.4px; height: 23.4px; border-radius: 11.7px; background: #717aa2; }
+#home-face::after { content: ""; position: absolute; left: 18.91px; top: 8.32px; width: 18.33px; height: 18.33px; border-radius: 9.17px; background: #212331; }
