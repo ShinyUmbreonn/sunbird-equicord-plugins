@@ -1,5 +1,5 @@
 // @description Capitalises the first letter of every sentence in the messages you send (port of Equicord's WriteUpperCase)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 // @permissions messages
 
@@ -16,7 +16,7 @@ const SENTENCE_END = /([.!?]+['")\]]*)(\s+)/;
 
 phoenix.messages.onSend((text) => {
   // Leave slash-like input, code blocks and mentions alone.
-  if (!text || text.includes("```")) return;
+  if (!text || text.includes("```") || /^(?:[\/+]|s[\/|$#@!])/.test(text)) return;
   const blocked = settings.blocked.split(",").map((w) => w.trim().toLowerCase()).filter(Boolean);
   const parts = text.split(SENTENCE_END);
   // split() with two capture groups yields [sentence, punct, space, sentence, punct, space, ...]

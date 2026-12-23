@@ -1,5 +1,5 @@
 // @description Message Logger+: deleted messages stay on screen, edits keep their history, ghost pings are caught, and everything is written to the plugin's log file (port of Equicord's MessageLoggerEnhanced)
-// @version 1.0.2
+// @version 1.1.0
 // @author sunbird-equicord-ports
 // @permissions gateway discord messages
 
@@ -85,7 +85,7 @@ function skipReason(m) {
   if (list(S.blacklistedIds).some((x) => ids.includes(x))) return "blacklisted";
   if (!m.guild_id && S.alwaysLogDirectMessages) return null;
   if (list(S.whitelistedIds).some((x) => ids.includes(x))) return null;
-  if (S.alwaysLogCurrentChannel && openChannel === m.channel_id) return null;
+  if (S.alwaysLogCurrentChannel && (phoenix.here?.()?.channelId ?? openChannel) === m.channel_id) return null;
   return S.cacheMessagesFromServers && m.guild_id ? null : "server not logged";
 }
 const wantLog = (m) => skipReason(m) === null;

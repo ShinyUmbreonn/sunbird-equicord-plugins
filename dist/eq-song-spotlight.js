@@ -1,5 +1,5 @@
 // @description Show off songs on your profile (Equicord SongSpotlight, some features missing)
-// @version 1.0.0
+// @version 1.1.0
 // @author Equicord (bridged)
 // @permissions gateway discord messages http
 
@@ -29,6 +29,7 @@
     isValidElement: () => isValidElement,
     lazy: () => lazy,
     memo: () => memo,
+    svgOf: () => svgOf,
     textOf: () => textOf,
     useCallback: () => useCallback,
     useContext: () => useContext,
@@ -46,6 +47,289 @@
     useSyncExternalStore: () => useSyncExternalStore,
     useTransition: () => useTransition
   });
+
+  // runtime/tz.js
+  var ZONES = {
+    "<+00>0": "Africa/Casablanca Africa/El_Aaiun",
+    "<+00>0<+02>-2,M3.5.0/1,M10.5.0/3": "Antarctica/Troll",
+    "<+0330>-3:30": "Asia/Tehran",
+    "<+03>-3": "Antarctica/Syowa Asia/Aden Asia/Amman Asia/Baghdad Asia/Bahrain Asia/Damascus Asia/Istanbul Asia/Kuwait Asia/Qatar Asia/Riyadh Europe/Istanbul Europe/Minsk",
+    "<+0430>-4:30": "Asia/Kabul",
+    "<+04>-4": "Asia/Baku Asia/Dubai Asia/Muscat Asia/Tbilisi Asia/Yerevan Europe/Astrakhan Europe/Samara Europe/Saratov Europe/Ulyanovsk Indian/Mahe Indian/Mauritius Indian/Reunion",
+    "<+0530>-5:30": "Asia/Colombo",
+    "<+0545>-5:45": "Asia/Kathmandu Asia/Katmandu",
+    "<+05>-5": "Antarctica/Mawson Antarctica/Vostok Asia/Almaty Asia/Aqtau Asia/Aqtobe Asia/Ashgabat Asia/Ashkhabad Asia/Atyrau Asia/Dushanbe Asia/Oral Asia/Qostanay Asia/Qyzylorda Asia/Samarkand Asia/Tashkent Asia/Yekaterinburg Indian/Kerguelen Indian/Maldives",
+    "<+0630>-6:30": "Asia/Rangoon Asia/Yangon Indian/Cocos",
+    "<+06>-6": "Asia/Bishkek Asia/Dacca Asia/Dhaka Asia/Kashgar Asia/Omsk Asia/Thimbu Asia/Thimphu Asia/Urumqi Indian/Chagos",
+    "<+07>-7": "Antarctica/Davis Asia/Bangkok Asia/Barnaul Asia/Ho_Chi_Minh Asia/Hovd Asia/Krasnoyarsk Asia/Novokuznetsk Asia/Novosibirsk Asia/Phnom_Penh Asia/Saigon Asia/Tomsk Asia/Vientiane Indian/Christmas",
+    "<+0845>-8:45": "Australia/Eucla",
+    "<+08>-8": "Antarctica/Casey Asia/Brunei Asia/Choibalsan Asia/Irkutsk Asia/Kuala_Lumpur Asia/Kuching Asia/Singapore Asia/Ulaanbaatar Asia/Ulan_Bator",
+    "<+09>-9": "Asia/Chita Asia/Dili Asia/Khandyga Asia/Yakutsk Pacific/Palau",
+    "<+1030>-10:30<+11>-11,M10.1.0,M4.1.0": "Australia/LHI Australia/Lord_Howe",
+    "<+10>-10": "Antarctica/DumontDUrville Asia/Ust-Nera Asia/Vladivostok Pacific/Chuuk Pacific/Port_Moresby Pacific/Truk Pacific/Yap",
+    "<+11>-11": "Asia/Magadan Asia/Sakhalin Asia/Srednekolymsk Pacific/Bougainville Pacific/Efate Pacific/Guadalcanal Pacific/Kosrae Pacific/Noumea Pacific/Pohnpei Pacific/Ponape",
+    "<+11>-11<+12>,M10.1.0,M4.1.0/3": "Pacific/Norfolk",
+    "<+1245>-12:45<+1345>,M9.5.0/2:45,M4.1.0/3:45": "Pacific/Chatham",
+    "<+12>-12": "Asia/Anadyr Asia/Kamchatka Pacific/Fiji Pacific/Funafuti Pacific/Kwajalein Pacific/Majuro Pacific/Nauru Pacific/Tarawa Pacific/Wake Pacific/Wallis",
+    "<+13>-13": "Pacific/Apia Pacific/Enderbury Pacific/Fakaofo Pacific/Kanton Pacific/Tongatapu",
+    "<+14>-14": "Pacific/Kiritimati",
+    "<-01>1": "Atlantic/Cape_Verde",
+    "<-01>1<+00>,M3.5.0/0,M10.5.0/1": "Atlantic/Azores",
+    "<-02>2": "America/Noronha Atlantic/South_Georgia",
+    "<-02>2<-01>,M3.5.0/-1,M10.5.0/0": "America/Godthab America/Nuuk America/Scoresbysund",
+    "<-03>3": "America/Araguaina America/Argentina/Buenos_Aires America/Argentina/Catamarca America/Argentina/ComodRivadavia America/Argentina/Cordoba America/Argentina/Jujuy America/Argentina/La_Rioja America/Argentina/Mendoza America/Argentina/Rio_Gallegos America/Argentina/Salta America/Argentina/San_Juan America/Argentina/San_Luis America/Argentina/Tucuman America/Argentina/Ushuaia America/Asuncion America/Bahia America/Belem America/Buenos_Aires America/Catamarca America/Cayenne America/Cordoba America/Coyhaique America/Fortaleza America/Jujuy America/Maceio America/Mendoza America/Montevideo America/Paramaribo America/Punta_Arenas America/Recife America/Rosario America/Santarem America/Sao_Paulo Antarctica/Palmer Antarctica/Rothera Atlantic/Stanley",
+    "<-03>3<-02>,M3.2.0,M11.1.0": "America/Miquelon",
+    "<-04>4": "America/Boa_Vista America/Campo_Grande America/Caracas America/Cuiaba America/Guyana America/La_Paz America/Manaus America/Porto_Velho",
+    "<-04>4<-03>,M9.1.6/24,M4.1.6/24": "America/Santiago",
+    "<-05>5": "America/Bogota America/Eirunepe America/Guayaquil America/Lima America/Porto_Acre America/Rio_Branco",
+    "<-06>6": "Pacific/Galapagos",
+    "<-06>6<-05>,M9.1.6/22,M4.1.6/22": "Pacific/Easter",
+    "<-08>8": "Pacific/Pitcairn",
+    "<-0930>9:30": "Pacific/Marquesas",
+    "<-09>9": "Pacific/Gambier",
+    "<-10>10": "Pacific/Rarotonga Pacific/Tahiti",
+    "<-11>11": "Pacific/Niue",
+    "ACST-9:30": "Australia/Darwin Australia/North",
+    "ACST-9:30ACDT,M10.1.0,M4.1.0/3": "Australia/Adelaide Australia/Broken_Hill Australia/South Australia/Yancowinna",
+    "AEST-10": "Australia/Brisbane Australia/Lindeman Australia/Queensland",
+    "AEST-10AEDT,M10.1.0,M4.1.0/3": "Antarctica/Macquarie Australia/ACT Australia/Canberra Australia/Currie Australia/Hobart Australia/Melbourne Australia/NSW Australia/Sydney Australia/Tasmania Australia/Victoria",
+    "AKST9AKDT,M3.2.0,M11.1.0": "America/Anchorage America/Juneau America/Metlakatla America/Nome America/Sitka America/Yakutat",
+    "AST4": "America/Anguilla America/Antigua America/Aruba America/Barbados America/Blanc-Sablon America/Curacao America/Dominica America/Grenada America/Guadeloupe America/Kralendijk America/Lower_Princes America/Marigot America/Martinique America/Montserrat America/Port_of_Spain America/Puerto_Rico America/Santo_Domingo America/St_Barthelemy America/St_Kitts America/St_Lucia America/St_Thomas America/St_Vincent America/Tortola America/Virgin",
+    "AST4ADT,M3.2.0,M11.1.0": "America/Glace_Bay America/Goose_Bay America/Halifax America/Moncton America/Thule Atlantic/Bermuda",
+    "AWST-8": "Australia/Perth Australia/West",
+    "CAT-2": "Africa/Blantyre Africa/Bujumbura Africa/Gaborone Africa/Harare Africa/Juba Africa/Khartoum Africa/Kigali Africa/Lubumbashi Africa/Lusaka Africa/Maputo Africa/Windhoek",
+    "CET-1": "Africa/Algiers Africa/Tunis",
+    "CET-1CEST,M3.5.0,M10.5.0/3": "Africa/Ceuta Arctic/Longyearbyen Atlantic/Jan_Mayen Europe/Amsterdam Europe/Andorra Europe/Belgrade Europe/Berlin Europe/Bratislava Europe/Brussels Europe/Budapest Europe/Busingen Europe/Copenhagen Europe/Gibraltar Europe/Ljubljana Europe/Luxembourg Europe/Madrid Europe/Malta Europe/Monaco Europe/Oslo Europe/Paris Europe/Podgorica Europe/Prague Europe/Rome Europe/San_Marino Europe/Sarajevo Europe/Skopje Europe/Stockholm Europe/Tirane Europe/Vaduz Europe/Vatican Europe/Vienna Europe/Warsaw Europe/Zagreb Europe/Zurich",
+    "CST-8": "Asia/Chongqing Asia/Chungking Asia/Harbin Asia/Macao Asia/Macau Asia/Shanghai Asia/Taipei",
+    "CST5CDT,M3.2.0/0,M11.1.0/1": "America/Havana",
+    "CST6": "America/Bahia_Banderas America/Belize America/Chihuahua America/Costa_Rica America/Edmonton America/El_Salvador America/Guatemala America/Inuvik America/Managua America/Merida America/Mexico_City America/Monterrey America/Regina America/Swift_Current America/Tegucigalpa America/Yellowknife",
+    "CST6CDT,M3.2.0,M11.1.0": "America/Chicago America/Indiana/Knox America/Indiana/Tell_City America/Knox_IN America/Matamoros America/Menominee America/North_Dakota/Beulah America/North_Dakota/Center America/North_Dakota/New_Salem America/Ojinaga America/Rankin_Inlet America/Resolute",
+    "ChST-10": "Pacific/Guam Pacific/Saipan",
+    "EAT-3": "Africa/Addis_Ababa Africa/Asmara Africa/Asmera Africa/Dar_es_Salaam Africa/Djibouti Africa/Kampala Africa/Mogadishu Africa/Nairobi Indian/Antananarivo Indian/Comoro Indian/Mayotte",
+    "EET-2": "Africa/Tripoli Europe/Kaliningrad",
+    "EET-2EEST,M3.4.4/50,M10.4.4/50": "Asia/Gaza Asia/Hebron",
+    "EET-2EEST,M3.5.0/0,M10.5.0/0": "Asia/Beirut",
+    "EET-2EEST,M3.5.0/3,M10.5.0/4": "Asia/Famagusta Asia/Nicosia Europe/Athens Europe/Bucharest Europe/Chisinau Europe/Helsinki Europe/Kiev Europe/Kyiv Europe/Mariehamn Europe/Nicosia Europe/Riga Europe/Sofia Europe/Tallinn Europe/Tiraspol Europe/Uzhgorod Europe/Vilnius Europe/Zaporozhye",
+    "EET-2EEST,M4.5.5/0,M10.5.4/24": "Africa/Cairo",
+    "EST5": "America/Atikokan America/Cancun America/Cayman America/Coral_Harbour America/Jamaica America/Panama America/Rainy_River America/Winnipeg",
+    "EST5EDT,M3.2.0,M11.1.0": "America/Detroit America/Fort_Wayne America/Grand_Turk America/Indiana/Indianapolis America/Indiana/Marengo America/Indiana/Petersburg America/Indiana/Vevay America/Indiana/Vincennes America/Indiana/Winamac America/Indianapolis America/Iqaluit America/Kentucky/Louisville America/Kentucky/Monticello America/Louisville America/Montreal America/Nassau America/New_York America/Nipigon America/Pangnirtung America/Port-au-Prince America/Thunder_Bay America/Toronto",
+    "GMT0": "Africa/Abidjan Africa/Accra Africa/Bamako Africa/Banjul Africa/Bissau Africa/Conakry Africa/Dakar Africa/Freetown Africa/Lome Africa/Monrovia Africa/Nouakchott Africa/Ouagadougou Africa/Sao_Tome Africa/Timbuktu America/Danmarkshavn Atlantic/Reykjavik Atlantic/St_Helena GMT",
+    "GMT0BST,M3.5.0/1,M10.5.0": "Europe/Belfast Europe/Guernsey Europe/Isle_of_Man Europe/Jersey Europe/London",
+    "HKT-8": "Asia/Hong_Kong",
+    "HST10": "Pacific/Honolulu Pacific/Johnston",
+    "HST10HDT,M3.2.0,M11.1.0": "America/Adak America/Atka",
+    "IST-1GMT0,M10.5.0,M3.5.0/1": "Europe/Dublin",
+    "IST-2IDT,M3.4.4/26,M10.5.0": "Asia/Jerusalem Asia/Tel_Aviv",
+    "IST-5:30": "Asia/Calcutta Asia/Kolkata",
+    "JST-9": "Asia/Tokyo",
+    "KST-9": "Asia/Pyongyang Asia/Seoul",
+    "MSK-3": "Europe/Kirov Europe/Moscow Europe/Simferopol Europe/Volgograd",
+    "MST7": "America/Creston America/Dawson America/Dawson_Creek America/Fort_Nelson America/Hermosillo America/Mazatlan America/Phoenix America/Vancouver America/Whitehorse",
+    "MST7MDT,M3.2.0,M11.1.0": "America/Boise America/Cambridge_Bay America/Ciudad_Juarez America/Denver America/Shiprock",
+    "NST3:30NDT,M3.2.0,M11.1.0": "America/St_Johns",
+    "NZST-12NZDT,M9.5.0,M4.1.0/3": "Antarctica/McMurdo Antarctica/South_Pole Pacific/Auckland",
+    "PKT-5": "Asia/Karachi",
+    "PST-8": "Asia/Manila",
+    "PST8PDT,M3.2.0,M11.1.0": "America/Ensenada America/Los_Angeles America/Santa_Isabel America/Tijuana",
+    "SAST-2": "Africa/Johannesburg Africa/Maseru Africa/Mbabane",
+    "SST11": "Pacific/Midway Pacific/Pago_Pago Pacific/Samoa",
+    "UTC0": "UTC",
+    "WAT-1": "Africa/Bangui Africa/Brazzaville Africa/Douala Africa/Kinshasa Africa/Lagos Africa/Libreville Africa/Luanda Africa/Malabo Africa/Ndjamena Africa/Niamey Africa/Porto-Novo",
+    "WET0WEST,M3.5.0/1,M10.5.0": "Atlantic/Canary Atlantic/Faeroe Atlantic/Faroe Atlantic/Madeira Europe/Lisbon",
+    "WIB-7": "Asia/Jakarta Asia/Pontianak",
+    "WIT-9": "Asia/Jayapura",
+    "WITA-8": "Asia/Makassar Asia/Ujung_Pandang"
+  };
+
+  // runtime/intl.js
+  var num = (s2) => {
+    const m = /^([+-]?)(\d+)(?::(\d+))?(?::(\d+))?$/.exec(s2);
+    return (m[1] === "-" ? -1 : 1) * (m[2] * 3600 + (m[3] ?? 0) * 60 + +(m[4] ?? 0));
+  };
+  var POSIX = /^(<[^>]+>|[A-Za-z]+)([+-]?[\d:]+)(?:(<[^>]+>|[A-Za-z]+)([+-]?[\d:]+)?,M(\d+)\.(\d)\.(\d)(?:\/([+-]?[\d:]+))?,M(\d+)\.(\d)\.(\d)(?:\/([+-]?[\d:]+))?)?$/;
+  var index = null;
+  var zones = () => {
+    if (!index) {
+      index = /* @__PURE__ */ new Map();
+      for (const [rule, names] of Object.entries(ZONES)) for (const n of names.split(" ")) index.set(n.toLowerCase(), [n, rule]);
+    }
+    return index;
+  };
+  var parsed = /* @__PURE__ */ new Map();
+  function ruleOf(zone) {
+    const z = zones().get(String(zone).toLowerCase());
+    if (!z) throw new RangeError(`Invalid time zone specified: ${zone}`);
+    if (!parsed.has(z[1])) {
+      const m = POSIX.exec(z[1]);
+      if (!m) throw new RangeError(`Unreadable time zone rule: ${z[1]}`);
+      const std = -num(m[2]);
+      parsed.set(z[1], {
+        stdName: m[1].replace(/[<>]/g, ""),
+        std,
+        dstName: m[3]?.replace(/[<>]/g, ""),
+        dst: m[3] ? m[4] ? -num(m[4]) : std + 3600 : std,
+        on: m[3] && [+m[5], +m[6], +m[7], num(m[8] ?? "2")],
+        off: m[3] && [+m[9], +m[10], +m[11], num(m[12] ?? "2")]
+      });
+    }
+    return parsed.get(z[1]);
+  }
+  function change([month, week, day, time], year) {
+    const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    let date = 1 + (day - first + 7) % 7 + (week - 1) * 7;
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    while (date > last) date -= 7;
+    return Date.UTC(year, month - 1, date) / 1e3 + time;
+  }
+  function zoneAt(zone, ms) {
+    const r = ruleOf(zone);
+    if (!r.on) return { offset: r.std, name: r.stdName };
+    const s2 = ms / 1e3, year = new Date(ms + r.std * 1e3).getUTCFullYear();
+    const on2 = change(r.on, year) - r.std, off = change(r.off, year) - r.dst;
+    const dst = on2 < off ? s2 >= on2 && s2 < off : s2 >= on2 || s2 < off;
+    return dst ? { offset: r.dst, name: r.dstName } : { offset: r.std, name: r.stdName };
+  }
+  var zoneNames = () => [...zones().values()].map((z) => z[0]).sort();
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var STYLE = {
+    date: { full: { weekday: "long", month: "long", day: "numeric", year: "numeric" }, long: { month: "long", day: "numeric", year: "numeric" }, medium: { month: "short", day: "numeric", year: "numeric" }, short: { month: "numeric", day: "numeric", year: "2-digit" } },
+    time: { full: { hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" }, long: { hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short" }, medium: { hour: "numeric", minute: "2-digit", second: "2-digit" }, short: { hour: "numeric", minute: "2-digit" } }
+  };
+  var two = (n) => String(n).padStart(2, "0");
+  var gmt = (o, long) => {
+    const a = Math.abs(o), h = Math.floor(a / 3600), m = Math.floor(a % 3600 / 60);
+    return !o && !long ? "GMT" : `GMT${o < 0 ? "-" : "+"}${long ? two(h) : h}${m || long ? `:${two(m)}` : ""}`;
+  };
+  var DateTimeFormat = class {
+    constructor(_locale, options) {
+      const o = { ...options ?? {} };
+      if (o.timeZone) this.zone = zones().get(String(o.timeZone).toLowerCase())?.[0] ?? (ruleOf(o.timeZone), o.timeZone);
+      if (o.dateStyle) Object.assign(o, STYLE.date[o.dateStyle]);
+      if (o.timeStyle) Object.assign(o, STYLE.time[o.timeStyle]);
+      if (!["weekday", "year", "month", "day", "hour", "minute", "second", "timeZoneName"].some((k2) => o[k2])) Object.assign(o, { month: "numeric", day: "numeric", year: "numeric" });
+      this.o = o;
+    }
+    formatToParts(when) {
+      const o = this.o, ms = when === void 0 ? Date.now() : +new Date(when);
+      if (Number.isNaN(ms)) throw new RangeError("Invalid time value");
+      const z = this.zone ? zoneAt(this.zone, ms) : { offset: -new Date(ms).getTimezoneOffset() * 60, name: "" };
+      const d = new Date(ms + z.offset * 1e3), parts = [];
+      const put = (type, value) => parts.push({ type, value: String(value) }), lit = (v) => put("literal", v);
+      const pad = (v, how) => how === "2-digit" ? two(v % 100) : v;
+      const wordy = o.month === "long" || o.month === "short" || o.month === "narrow";
+      const month = () => {
+        const n = MONTHS[d.getUTCMonth()];
+        put("month", o.month === "long" ? n : o.month === "short" ? n.slice(0, 3) : wordy ? n[0] : pad(d.getUTCMonth() + 1, o.month));
+      };
+      if (o.weekday) {
+        const n = DAYS[d.getUTCDay()];
+        put("weekday", o.weekday === "long" ? n : n.slice(0, o.weekday === "short" ? 3 : 1));
+      }
+      const date = [o.month && month, o.day && (() => put("day", pad(d.getUTCDate(), o.day))), o.year && (() => put("year", pad(d.getUTCFullYear(), o.year)))].filter(Boolean);
+      if (date.length && parts.length) lit(", ");
+      date.forEach((f, i) => {
+        if (i) lit(!wordy ? "/" : i === date.length - 1 && o.year && o.day ? ", " : " ");
+        f();
+      });
+      if (o.hour || o.minute || o.second) {
+        if (parts.length) lit(", ");
+        const h12 = o.hour12 ?? (o.hourCycle ? /^h1/.test(o.hourCycle) : true), h = d.getUTCHours();
+        const time = [];
+        if (o.hour) time.push(["hour", h12 ? pad(h % 12 || 12, o.hour) : two(h)]);
+        if (o.minute) time.push(["minute", two(d.getUTCMinutes())]);
+        if (o.second) time.push(["second", two(d.getUTCSeconds())]);
+        time.forEach(([t, v], i) => {
+          if (i) lit(":");
+          put(t, v);
+        });
+        if (o.hour && h12) {
+          lit(" ");
+          put("dayPeriod", h < 12 ? "AM" : "PM");
+        }
+      }
+      if (o.timeZoneName) {
+        if (parts.length) lit(" ");
+        put("timeZoneName", /Offset$/.test(o.timeZoneName) || !/^[A-Z]/.test(z.name) ? gmt(z.offset, o.timeZoneName === "longOffset") : z.name);
+      }
+      return parts;
+    }
+    format(when) {
+      return this.formatToParts(when).map((p) => p.value).join("");
+    }
+    resolvedOptions() {
+      return { locale: "en-US", calendar: "gregory", numberingSystem: "latn", timeZone: this.zone ?? "UTC", ...this.o };
+    }
+  };
+  var group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  var NumberFormat = class {
+    constructor(_l, o) {
+      this.o = o ?? {};
+    }
+    format(n) {
+      const o = this.o;
+      n = Number(n);
+      if (o.notation === "compact") {
+        for (const [v, s2] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (Math.abs(n) >= v) return `${+(n / v).toFixed(1)}${s2}`;
+      }
+      if (o.style === "percent") n *= 100;
+      const max = o.maximumFractionDigits ?? Math.max(o.minimumFractionDigits ?? 0, o.style === "percent" ? 0 : 3), min = o.minimumFractionDigits ?? 0;
+      let [i, f = ""] = Math.abs(n).toFixed(max).split(".");
+      while (f.length > min && f.endsWith("0")) f = f.slice(0, -1);
+      return `${n < 0 ? "-" : ""}${o.useGrouping === false ? i : group(i)}${f ? `.${f}` : ""}${o.style === "percent" ? "%" : ""}`;
+    }
+  };
+  var RelativeTimeFormat = class {
+    constructor(_l, o) {
+      this.o = o ?? {};
+    }
+    format(v, unit) {
+      const u = String(unit).replace(/s$/, ""), a = Math.abs(v);
+      if (this.o.numeric === "auto" && u === "day" && a < 2) return ["yesterday", "today", "tomorrow"][v + 1];
+      const t = `${group(a)} ${u}${a === 1 ? "" : "s"}`;
+      return v < 0 ? `${t} ago` : `in ${t}`;
+    }
+  };
+  var make = () => {
+    const I = {
+      DateTimeFormat,
+      NumberFormat,
+      RelativeTimeFormat,
+      PluralRules: class {
+        select(n) {
+          return n === 1 ? "one" : "other";
+        }
+      },
+      ListFormat: class {
+        format(l) {
+          const a = [...l];
+          return a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`;
+        }
+      },
+      Collator: class {
+        compare(a, b) {
+          return String(a).localeCompare(String(b));
+        }
+      },
+      Segmenter: class {
+        segment(s2) {
+          return Array.from(String(s2), (c, i) => ({ segment: c, index: i }));
+        }
+      },
+      DisplayNames: class {
+        of(x) {
+          return x;
+        }
+      },
+      getCanonicalLocales: (l) => [].concat(l ?? []),
+      supportedValuesOf: (k2) => k2 === "timeZone" ? zoneNames() : []
+    };
+    for (const k2 of Object.keys(I)) if (/^[A-Z]/.test(k2)) I[k2] = new Proxy(I[k2], { apply: (t, _, a) => new t(...a) });
+    return I;
+  };
+  var Intl = /* @__PURE__ */ (() => globalThis.Intl ?? make())();
+
+  // runtime/react.js
   var Fragment = Symbol.for("bridge.fragment");
   var isElement = (x) => x && typeof x === "object" && x.$$typeof === "bridge.element";
   function createElement(type, props, ...children) {
@@ -124,6 +408,30 @@
   }
   function textOf(node) {
     return expand(node).map((n) => isElement(n) ? textOf(n.props.children) : typeof n === "string" || typeof n === "number" ? String(n) : "").join("");
+  }
+  var attr = (k2) => k2 === "className" ? "class" : /^(viewBox|preserveAspectRatio|gradientUnits|gradientTransform|patternUnits|clipPathUnits|maskUnits)$/.test(k2) ? k2 : k2.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  var markup = (n) => {
+    if (!isElement(n)) return typeof n === "string" ? n.replace(/[<>&]/g, "") : "";
+    if (typeof n.type !== "string") return n.props.children.map(markup).join("");
+    const props = Object.entries(n.props).filter(([k2, v]) => k2 !== "children" && k2 !== "style" && ["string", "number"].includes(typeof v)).map(([k2, v]) => ` ${attr(k2)}="${String(v).replace(/"/g, "&quot;")}"`).join("");
+    return `<${n.type}${props}>${n.props.children.map(markup).join("")}</${n.type}>`;
+  };
+  function svgOf(node) {
+    const find2 = (nodes) => {
+      for (const n of nodes) {
+        if (!isElement(n)) continue;
+        if (n.type === "svg") return n;
+        const inner = find2(n.props.children);
+        if (inner) return inner;
+      }
+      return null;
+    };
+    try {
+      const svg = find2(expand(node));
+      return svg ? markup(svg) : "";
+    } catch {
+      return "";
+    }
   }
   var react_default = { createElement, Fragment, Children, cloneElement, isValidElement, createContext, memo, forwardRef, lazy, Component, PureComponent, StrictMode, Suspense, ...hooks };
 
@@ -537,79 +845,6 @@
     }),
     subtle: stub("crypto.subtle")
   };
-  var group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  var callable = (C) => new Proxy(C, { apply: (t, _, a) => new t(...a) });
-  var IntlPoly = {
-    DateTimeFormat: class {
-      constructor(l, o) {
-        this.o = o ?? {};
-      }
-      format(d) {
-        return new Date(d ?? Date.now()).toLocaleString();
-      }
-      formatToParts(d) {
-        return [{ type: "literal", value: this.format(d) }];
-      }
-      resolvedOptions() {
-        return { locale: "en-US", timeZone: "UTC", ...this.o };
-      }
-    },
-    NumberFormat: class {
-      constructor(l, o) {
-        this.o = o ?? {};
-      }
-      format(n) {
-        const d = this.o.maximumFractionDigits ?? (Number.isInteger(n) ? 0 : 3);
-        const s2 = Number(n).toFixed(d).replace(/\.?0+$/, "");
-        const [i, f] = s2.split(".");
-        return group(i) + (f ? `.${f}` : "");
-      }
-      formatToParts(n) {
-        return [{ type: "integer", value: this.format(n) }];
-      }
-      resolvedOptions() {
-        return { locale: "en-US" };
-      }
-    },
-    RelativeTimeFormat: class {
-      format(v, unit) {
-        const u = String(unit).replace(/s$/, "");
-        const a = Math.abs(v);
-        const t = `${a} ${u}${a === 1 ? "" : "s"}`;
-        return v < 0 ? `${t} ago` : `in ${t}`;
-      }
-    },
-    PluralRules: class {
-      select(n) {
-        return n === 1 ? "one" : "other";
-      }
-    },
-    ListFormat: class {
-      format(l) {
-        const a = [...l];
-        return a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`;
-      }
-    },
-    Collator: class {
-      compare(a, b) {
-        return String(a).localeCompare(String(b));
-      }
-    },
-    Segmenter: class {
-      segment(s2) {
-        return Array.from(String(s2), (c, i) => ({ segment: c, index: i }));
-      }
-    },
-    DisplayNames: class {
-      of(x) {
-        return x;
-      }
-    },
-    getCanonicalLocales: (l) => [].concat(l ?? []),
-    supportedValuesOf: () => []
-  };
-  for (const k2 of Object.keys(IntlPoly)) if (/^[A-Z]/.test(k2)) IntlPoly[k2] = callable(IntlPoly[k2]);
-  var Intl = globalThis.Intl ?? IntlPoly;
 
   // bridge-stub:@components/ErrorBoundary::Equicord/src/equicordplugins/songSpotlight.desktop/index.tsx
   var songSpotlight_default = stub("@components/ErrorBoundary");
@@ -620,41 +855,283 @@
   var EquicordDevs = Devs;
   var utils_constants_default = stub("constants");
 
-  // runtime/core.js
+  // runtime/state.js
   var P2 = phoenix;
-  var OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
-  var ApplicationCommandOptionType = { SUB_COMMAND: 1, SUB_COMMAND_GROUP: 2, STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6, CHANNEL: 7, ROLE: 8, MENTIONABLE: 9, NUMBER: 10, ATTACHMENT: 11 };
+  var quiet = (fn) => {
+    try {
+      return fn();
+    } catch {
+      return void 0;
+    }
+  };
+  var parse = (t) => quiet(() => JSON.parse(t)) ?? null;
+  var list = (v) => typeof v === "string" ? parse(v) ?? [] : v ?? [];
+  var dry = false;
+  var lastChannel = null;
+  var here = () => dry ? { channelId: "1", guildId: "1", userId: null } : quiet(() => P2.here?.()) ?? null;
+  var setDry = (on2) => {
+    dry = on2;
+  };
   var state = {
     me: null,
-    channelId: null,
+    get channelId() {
+      return here()?.channelId ?? lastChannel;
+    },
+    set channelId(id) {
+      lastChannel = id;
+    },
+    get guildId() {
+      const h = here();
+      return h ? h.guildId ?? null : state.channels.get(lastChannel)?.guild_id ?? null;
+    },
     users: /* @__PURE__ */ new Map(),
     channels: /* @__PURE__ */ new Map(),
     guilds: /* @__PURE__ */ new Map(),
     members: /* @__PURE__ */ new Map(),
     // `${guildId}:${userId}`
     messages: /* @__PURE__ */ new Map(),
-    // channelId -> Message[] (oldest first)
+    // channelId -> raw messages, oldest first
     voice: /* @__PURE__ */ new Map(),
     // userId -> voice state
     relationships: /* @__PURE__ */ new Map(),
-    // userId -> { type, nickname }
+    // userId -> { type, nickname, since }
+    presences: /* @__PURE__ */ new Map(),
+    // userId -> presence
     settings: null,
-    // the running plugin's settings object
     pluginName: ""
   };
+  var noteChannel = (id) => {
+    if (id && !dry) lastChannel = id;
+  };
+  function vcUser(u) {
+    if (!u) return u;
+    return { ...u, globalName: u.global_name ?? null, publicFlags: u.public_flags ?? 0, avatarDecorationData: u.avatar_decoration_data ?? null, bot: !!u.bot, system: !!u.system, tag: u.discriminator && u.discriminator !== "0" ? `${u.username}#${u.discriminator}` : u.username, createdAt: quiet(() => new Date(Number((BigInt(u.id) >> 22n) + 1420070400000n))), isNonUserBot: () => !!u.system, toString() {
+      return u.username;
+    } };
+  }
+  function vcGuild(g2) {
+    if (!g2 || "ownerId" in g2) return g2;
+    const out = { ...g2, ownerId: g2.owner_id, vanityURLCode: g2.vanity_url_code ?? null, premiumTier: g2.premium_tier ?? 0, premiumSubscriberCount: g2.premium_subscription_count ?? 0, features: new Set(g2.features ?? []), joinedAt: g2.joined_at_ms ? new Date(g2.joined_at_ms) : g2.joined_at ? new Date(g2.joined_at) : void 0, toString() {
+      return g2.name;
+    } };
+    let roles = g2.roles ?? null, byId = null;
+    Object.defineProperty(out, "roleList", { get: () => roles = list(roles) });
+    Object.defineProperty(out, "roles", { enumerable: true, get: () => byId ?? (byId = Object.fromEntries(out.roleList.map((r) => [r.id, { ...r, colorString: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : void 0, guildId: g2.id }]))) });
+    return out;
+  }
+  var setMe = (u) => {
+    if (u?.id) {
+      state.me = vcUser(u);
+      state.users.set(u.id, state.me);
+    }
+  };
+  var setUser = (u) => {
+    if (u?.id) state.users.set(u.id, vcUser(u));
+  };
+  var setChannel = (c, guild) => {
+    if (c?.id) state.channels.set(c.id, { ...state.channels.get(c.id) ?? {}, ...c, guild_id: c.guild_id ?? guild ?? state.channels.get(c.id)?.guild_id ?? null });
+  };
+  var setMember = (guild, m) => {
+    const id = m?.user_id ?? m?.user?.id;
+    if (guild && id) state.members.set(`${guild}:${id}`, { ...state.members.get(`${guild}:${id}`) ?? {}, ...m, user_id: id, guildId: guild });
+  };
+  var setVoice = (v) => {
+    if (v?.user_id) v.channel_id ? state.voice.set(v.user_id, v) : state.voice.delete(v.user_id);
+  };
+  var setPresence = (p) => {
+    const id = p?.user?.id ?? p?.user_id;
+    if (id) state.presences.set(id, { ...p, userId: id });
+  };
+  var setRelationship = (r) => {
+    const id = r?.user_id ?? r?.id;
+    if (id) state.relationships.set(id, { type: r.type, nickname: r.nickname ?? null, since: r.since, ignored: !!r.user_ignored });
+  };
+  var on = (name, fn) => {
+    const sig = P2.gateway?.[name];
+    if (sig) P2.on(sig, (p) => {
+      try {
+        fn(p ?? {});
+      } catch {
+      }
+    });
+  };
+  var sql = async (query, ...args) => {
+    try {
+      return P2.stores?.sql ? await P2.stores.sql(query, ...args) : null;
+    } catch (e) {
+      P2.log.debug(`[bridge] cache: ${e?.message ?? e}`);
+      return null;
+    }
+  };
+  var J = "CAST(v AS TEXT)";
+  var pick = (...keys2) => keys2.map((k2) => `json_extract(${J}, '$.${k2}') AS ${k2}`).join(", ");
+  var authors = (m) => {
+    setUser(m.author);
+    for (const u of m.mentions ?? []) setUser(u);
+    if (m.guild_id && m.member && m.author) setMember(m.guild_id, { ...m.member, user_id: m.author.id });
+  };
+  var LOAD = {
+    users() {
+      on("messageCreate", authors);
+      on("userUpdate", setMe);
+      on("presenceUpdate", (p) => {
+        if (p.user?.username) setUser({ ...state.users.get(p.user.id) ?? {}, ...p.user });
+      });
+    },
+    members() {
+      on("messageCreate", authors);
+      on("guildMemberUpdate", (m) => setMember(m.guild_id, m));
+      on("guildMemberAdd", (m) => setMember(m.guild_id, m));
+      on("guildMemberRemove", (m) => state.members.delete(`${m.guild_id}:${m.user?.id}`));
+      want("guilds");
+    },
+    async channels() {
+      on("guildCreate", (g2) => {
+        for (const c of g2.channels ?? []) setChannel(c, g2.id);
+      });
+      for (const e of ["channelCreate", "channelUpdate", "threadCreate", "threadUpdate"]) on(e, (c) => setChannel(c));
+      for (const e of ["channelDelete", "threadDelete"]) on(e, (c) => state.channels.delete(c.id));
+      const rows = await sql(`SELECT ${pick("id", "guild_id", "type", "name", "parent_id", "position", "user_limit", "nsfw", "last_message_id", "recipient_ids", "icon", "owner_id")} FROM channels`);
+      for (const c of rows ?? []) if (!state.channels.get(c.id)?.name) setChannel({ ...c, recipient_ids: list(c.recipient_ids) });
+    },
+    async guilds() {
+      const set2 = (g2) => {
+        if (g2?.id) state.guilds.set(g2.id, vcGuild({ ...g2.properties ?? {}, ...g2 }));
+      };
+      on("guildCreate", set2);
+      on("guildUpdate", (g2) => set2({ ...g2, roles: g2.roles ?? state.guilds.get(g2.id)?.roleList }));
+      on("guildDelete", (g2) => {
+        if (!g2.unavailable) state.guilds.delete(g2.id);
+      });
+      const rows = await sql(`SELECT k AS id, json_extract(${J}, '$.properties') AS properties, json_extract(${J}, '$.roles') AS roles, json_extract(${J}, '$.member_count') AS member_count, json_extract(${J}, '$.joined_at_ms') AS joined_at_ms FROM guilds`);
+      for (const g2 of rows ?? []) if (!state.guilds.has(g2.id)) set2({ ...g2, properties: void 0, ...parse(g2.properties) ?? {}, id: g2.id, roles: g2.roles });
+    },
+    async relationships() {
+      for (const e of ["relationshipAdd", "relationshipUpdate"]) on(e, (r2) => {
+        setRelationship({ ...state.relationships.get(r2.id) ?? {}, ...r2 });
+        setUser(r2.user);
+      });
+      on("relationshipRemove", (r2) => state.relationships.delete(r2.user_id ?? r2.id));
+      const rows = await sql(`SELECT k AS id, ${pick("type", "nickname", "since", "user_ignored")} FROM relationships`);
+      if (rows) return rows.forEach(setRelationship);
+      const r = await P2.discord?.get?.("/users/@me/relationships");
+      if (r?.ok) for (const x of r.json()) {
+        setRelationship(x);
+        setUser(x.user);
+      }
+    },
+    messages() {
+      want("users");
+      const add = (m) => {
+        if (!m.channel_id) return;
+        const all = state.messages.get(m.channel_id) ?? [], i = all.findIndex((x) => x.id === m.id);
+        if (i >= 0) all[i] = { ...all[i], ...m };
+        else {
+          all.push(m);
+          if (all.length > 200) all.shift();
+        }
+        state.messages.set(m.channel_id, all);
+      };
+      on("messageCreate", add);
+      on("messageUpdate", add);
+      on("messageDelete", (d) => {
+        const l = state.messages.get(d.channel_id);
+        if (l) state.messages.set(d.channel_id, l.filter((m) => m.id !== d.id));
+      });
+    },
+    voice() {
+      on("voiceStateUpdate", setVoice);
+      on("voiceStateUpdateBatch", (b) => {
+        for (const v of b.updated_voice_states ?? []) setVoice({ guild_id: b.guild_id, ...v });
+      });
+      on("guildCreate", (g2) => {
+        for (const v of g2.voice_states ?? []) setVoice({ ...v, guild_id: g2.id });
+      });
+    },
+    presences() {
+      on("presenceUpdate", setPresence);
+      on("readySupplemental", (r) => {
+        for (const p of r.merged_presences?.friends ?? []) setPresence(p);
+      });
+    }
+  };
+  var wanted = /* @__PURE__ */ new Set();
+  function want(kind) {
+    if (wanted.has(kind) || !LOAD[kind]) return;
+    wanted.add(kind);
+    try {
+      LOAD[kind]()?.catch?.(() => {
+      });
+    } catch {
+    }
+  }
+  var batch = (load) => {
+    let ids = /* @__PURE__ */ new Set();
+    const asked = /* @__PURE__ */ new Set();
+    return (id) => {
+      if (dry || !id || asked.has(id)) return;
+      asked.add(id);
+      ids.add(id);
+      if (ids.size > 1) return;
+      Promise.resolve().then(() => {
+        const now = [...ids];
+        ids = /* @__PURE__ */ new Set();
+        for (let i = 0; i < now.length; i += 200) load(now.slice(i, i + 200));
+      });
+    };
+  };
+  var marks = (a) => a.map(() => "?").join(",");
+  var askUser = batch(async (ids) => {
+    for (const r of await sql(`SELECT ${J} AS v FROM users WHERE k IN (${marks(ids)})`, ...ids) ?? []) {
+      const u = parse(r.v);
+      if (u && !state.users.has(u.id)) setUser(u);
+    }
+  });
+  var askMember = batch(async (keys2) => {
+    for (const r of await sql(`SELECT k, ${J} AS v FROM members WHERE k IN (${marks(keys2)})`, ...keys2) ?? []) if (!state.members.has(r.k)) setMember(r.k.split(":")[0], parse(r.v));
+  });
+  var userOf = (id) => {
+    want("users");
+    if (!id) return void 0;
+    const u = state.users.get(id);
+    if (!u) askUser(String(id));
+    return u;
+  };
+  var askGuildMembers = batch(async ([...guilds]) => {
+    for (const g2 of guilds) for (const r of await sql(`SELECT ${J} AS v FROM members WHERE k LIKE ?`, `${g2}:%`) ?? []) setMember(g2, parse(r.v));
+  });
+  function observe(needs = []) {
+    const refresh = () => P2.discord?.me?.()?.then(setMe).catch(() => {
+    });
+    refresh();
+    on("ready", (r) => setMe(r.user));
+    for (const k2 of needs) want(k2);
+    quiet(() => P2.onAccountSwitch?.(() => {
+      state.me = null;
+      lastChannel = null;
+      for (const m of [state.relationships, state.members]) m.clear();
+      refresh();
+      if (wanted.delete("relationships")) want("relationships");
+    }));
+  }
+
+  // runtime/core.js
+  var P3 = phoenix;
+  var OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
+  var ApplicationCommandOptionType = { SUB_COMMAND: 1, SUB_COMMAND_GROUP: 2, STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6, CHANNEL: 7, ROLE: 8, MENTIONABLE: 9, NUMBER: 10, ATTACHMENT: 11 };
   var report = { name: "", patches: 0, commands: [], flux: [], interceptors: 0, sendListeners: 0, editListeners: 0, menus: [], rendered: [], settings: [], skipped: [], errors: [], started: false };
   var skip = (what) => {
     if (!report.skipped.includes(what)) report.skipped.push(what);
   };
   var warn = (msg) => {
     try {
-      P2.log.warn(`[bridge] ${msg}`);
+      P3.log.warn(`[bridge] ${msg}`);
     } catch {
     }
   };
   var cleanups = [];
   var onCleanup = (fn) => cleanups.push(fn);
-  P2.onUnload(() => {
+  P3.onUnload(() => {
     for (const fn of cleanups.splice(0).reverse()) {
       try {
         fn();
@@ -662,87 +1139,43 @@
       }
     }
   });
-  function vcUser(u) {
-    if (!u) return u;
-    return { ...u, globalName: u.global_name ?? null, publicFlags: u.public_flags ?? 0, avatarDecorationData: u.avatar_decoration_data ?? null, bot: !!u.bot, system: !!u.system, tag: u.discriminator && u.discriminator !== "0" ? `${u.username}#${u.discriminator}` : u.username, toString() {
-      return u.username;
-    } };
-  }
   function vcMessage(m) {
     if (!m) return m;
     return { ...m, channelId: m.channel_id, guildId: m.guild_id, messageReference: m.message_reference, referencedMessage: m.referenced_message, editedTimestamp: m.edited_timestamp, mentionEveryone: m.mention_everyone, mentionRoles: m.mention_roles, stickerItems: m.sticker_items, author: vcUser(m.author), isEdited: () => !!m.edited_timestamp };
   }
   function channelObj(id) {
+    want("channels");
     const c = state.channels.get(id) ?? {};
-    const guild_id = c.guild_id ?? null;
+    const guild_id = c.guild_id ?? (id === state.channelId ? state.guildId : null);
     const type = c.type ?? (guild_id ? 0 : 1);
-    return { id, guild_id, guildId: guild_id, type, name: c.name, isDM: () => type === 1, isGroupDM: () => type === 3, isThread: () => type >= 10 && type <= 12, isVoice: () => type === 2 || type === 13, isPrivate: () => type === 1 || type === 3, isCategory: () => type === 4, toString: () => `<#${id}>` };
+    return { ...c, id, guild_id, guildId: guild_id, type, name: c.name ?? "", parentId: c.parent_id ?? null, userLimit: c.user_limit ?? 0, lastMessageId: c.last_message_id ?? null, recipients: c.recipient_ids ?? [], ownerId: c.owner_id, getGuildId: () => guild_id, getRecipientId: () => c.recipient_ids?.[0], isGuildStageVoice: () => type === 13, isGuildVoice: () => type === 2, isThread: () => type >= 10 && type <= 12, isMultiUserDM: () => type === 3, isDM: () => type === 1, isGroupDM: () => type === 3, isThread: () => type >= 10 && type <= 12, isVoice: () => type === 2 || type === 13, isPrivate: () => type === 1 || type === 3, isCategory: () => type === 4, toString: () => `<#${id}>` };
   }
-  var noteChannel = (id) => {
-    if (id) state.channelId = id;
+  var quietCopy = (v) => {
+    try {
+      return JSON.parse(JSON.stringify(v));
+    } catch {
+      return v;
+    }
   };
-  function setMe(u) {
-    if (u?.id) {
-      state.me = vcUser(u);
-      state.users.set(u.id, state.me);
-    }
-  }
-  function cacheMessage(m) {
-    if (!m?.channel_id) return;
-    if (m.author) state.users.set(m.author.id, vcUser(m.author));
-    for (const u of m.mentions ?? []) if (u?.id) state.users.set(u.id, vcUser(u));
-    const prev = state.channels.get(m.channel_id) ?? {};
-    state.channels.set(m.channel_id, { ...prev, id: m.channel_id, guild_id: m.guild_id ?? prev.guild_id, type: m.channel_type ?? prev.type });
-    if (m.guild_id && m.member && m.author) state.members.set(`${m.guild_id}:${m.author.id}`, { ...m.member, userId: m.author.id, guildId: m.guild_id });
-    const list = state.messages.get(m.channel_id) ?? [];
-    const i = list.findIndex((x) => x.id === m.id);
-    if (i >= 0) list[i] = { ...list[i], ...m };
-    else {
-      list.push(m);
-      if (list.length > 200) list.shift();
-    }
-    state.messages.set(m.channel_id, list);
-  }
-  function observe() {
-    P2.discord?.me?.().then(setMe).catch(() => {
-    });
-    P2.discord?.get?.("/users/@me/relationships").then((r) => {
-      if (r.ok) for (const x of r.json()) state.relationships.set(x.id, { type: x.type, nickname: x.nickname ?? null });
-    }).catch(() => {
-    });
-    const g2 = P2.gateway;
-    if (!g2) return;
-    const on = (n, fn) => {
-      if (g2[n]) P2.on(g2[n], (p) => {
-        try {
-          fn(p);
-        } catch {
-        }
-      });
-    };
-    on("ready", (r) => setMe(r?.user));
-    on("userUpdate", setMe);
-    on("messageCreate", cacheMessage);
-    on("messageUpdate", cacheMessage);
-    on("messageDelete", (d) => {
-      const l = state.messages.get(d.channel_id);
-      if (l) state.messages.set(d.channel_id, l.filter((m) => m.id !== d.id));
-    });
-    on("guildCreate", (gd) => {
-      state.guilds.set(gd.id, gd);
-      for (const c of gd.channels ?? []) state.channels.set(c.id, { ...c, guild_id: gd.id });
-    });
-    on("voiceStateUpdate", (v) => {
-      if (!v?.user_id) return;
-      v.channel_id ? state.voice.set(v.user_id, v) : state.voice.delete(v.user_id);
-    });
-  }
   function definePluginSettings(def, _checks) {
     const schema = {};
     const meta = {};
     const memory = {};
-    const saved = P2.storage.get("bridge.settings") ?? {};
-    const persist = () => P2.storage.set("bridge.settings", { ...saved });
+    const saved = P3.storage.get("bridge.settings") ?? {};
+    const persist = () => P3.storage.set("bridge.settings", { ...saved });
+    const watch = (v, touched) => v && typeof v === "object" && [Object.prototype, Array.prototype].includes(Object.getPrototypeOf(v)) ? new Proxy(v, {
+      get: (t, k2) => typeof k2 === "symbol" ? t[k2] : watch(t[k2], touched),
+      set: (t, k2, x) => {
+        t[k2] = x;
+        touched();
+        return true;
+      },
+      deleteProperty: (t, k2) => {
+        delete t[k2];
+        touched();
+        return true;
+      }
+    }) : v;
     for (const [key, opt] of Object.entries(def ?? {})) {
       const title = String(opt.description ?? opt.label ?? key).slice(0, 120);
       const common = { title };
@@ -754,11 +1187,20 @@
       let m;
       switch (opt.type) {
         case OptionType.STRING:
-          schema[key] = { ...common, type: "text", default: opt.default ?? "", onChange: changed };
+          schema[key] = { ...common, type: "text", default: String(opt.default ?? ""), ...opt.multiline || String(opt.default ?? "").includes("\n") ? { multiline: true } : {}, onChange: changed };
           m = { fromSunbird: (v) => v };
           break;
+        case OptionType.SLIDER: {
+          const marks2 = (opt.markers ?? []).map(Number).filter(Number.isFinite), min = Math.min(...marks2), max = Math.max(...marks2);
+          if (marks2.length > 1 && min < max) {
+            schema[key] = { ...common, type: "slider", min, max, default: Math.min(Math.max(Number(opt.default ?? min), min), max), onChange: changed };
+            const near = (v) => opt.stickToMarkers === false ? v : marks2.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+            m = { fromSunbird: (v) => near(Number(v)), toSunbird: (v) => Math.min(Math.max(Number(v), min), max), assign: true };
+            break;
+          }
+        }
+        // falls through: no usable range, so a plain number
         case OptionType.NUMBER:
-        case OptionType.SLIDER:
           schema[key] = { ...common, type: "number", default: Number(opt.default ?? 0), onChange: changed };
           m = { fromSunbird: (v) => v };
           break;
@@ -792,19 +1234,23 @@
           m = null;
       }
       if (m) meta[key] = m;
-      else memory[key] = opt.default;
+      else memory[key] = saved[key] ?? (opt.default && typeof opt.default === "object" ? quietCopy(opt.default) : opt.default);
       report.settings.push(key);
     }
     let live2 = {};
     try {
-      live2 = P2.settings.define(schema);
+      live2 = P3.settings.define(schema);
     } catch (e) {
       warn(`settings: ${e.message}`);
     }
     const read = (key) => {
+      if (key in memory) return watch(memory[key], () => {
+        saved[key] = memory[key];
+        persist();
+      });
       if (key in saved) return saved[key];
       if (key in meta) return meta[key].fromSunbird(live2[key]);
-      return memory[key];
+      return void 0;
     };
     const write = (key, value) => {
       const m = meta[key];
@@ -816,7 +1262,7 @@
           saved[key] = value;
         }
       } else if (m) saved[key] = typeof value === "bigint" ? value.toString() : value;
-      else memory[key] = value;
+      else saved[key] = memory[key] = value;
       persist();
       def[key]?.onChange?.(value);
     };
@@ -836,54 +1282,69 @@
     return settings;
   }
   var TYPE_NAME = { 3: "text", 4: "integer", 5: "boolean", 6: "user", 7: "channel", 8: "role", 9: "mentionable", 10: "number", 11: "attachment" };
-  function buildOpts(defOptions = [], args, sctx) {
-    const values = {};
-    const given = sctx?.options && Object.keys(sctx.options).length ? sctx.options : null;
-    if (given) Object.assign(values, given);
-    else if (defOptions.length) {
+  function buildOpts(defs = [], args, sctx) {
+    let values = sctx?.options;
+    if (!values) {
+      values = {};
       let rest2 = (args ?? "").trim();
-      defOptions.forEach((o, i) => {
+      defs.forEach((o, i) => {
         if (!rest2) return;
-        if (i === defOptions.length - 1) {
-          values[o.name] = rest2;
-          return;
-        }
-        const m = /^(\S+)\s*([\s\S]*)$/.exec(rest2);
-        values[o.name] = m[1];
+        const m = i === defs.length - 1 ? [0, rest2, ""] : /^(\S+)\s*([\s\S]*)$/.exec(rest2);
+        values[safeName(o.name)] = m[1];
         rest2 = m[2];
       });
     }
-    return defOptions.filter((o) => o.name in values).map((o) => {
-      let value = values[o.name];
+    return defs.filter((o) => values[safeName(o.name)] !== void 0).map((o) => {
+      let value = values[safeName(o.name)];
       if (o.type === 4 || o.type === 10) value = Number(value);
       else if (o.type === 5 && typeof value === "string") value = /^(true|yes|on|1)$/i.test(value);
       return { name: o.name, type: o.type, value, focused: false };
     });
   }
   var safeName = (n) => String(n).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "command";
+  var said = (x, fallback) => String(x || fallback).slice(0, 100);
+  var isSub = (o) => o.type === 1 || o.type === 2;
+  var optionsOf = (defs = []) => defs.filter((o) => !isSub(o)).sort((a, b) => !!b.required - !!a.required).slice(0, 25).map((o) => {
+    const type = TYPE_NAME[o.type] ?? "text", choices = (o.choices ?? []).slice(0, 25).map((c) => ({ name: said(c.name ?? c.label, c.value), value: type === "text" ? String(c.value) : Number(c.value) }));
+    return { name: safeName(o.name), description: said(o.description, o.name), type, required: !!o.required, ...choices.length && ["text", "integer", "number"].includes(type) ? { choices } : {} };
+  });
+  var subsOf = (defs) => defs.filter(isSub).slice(0, 25).map((o) => ({ name: safeName(o.name), description: said(o.description, o.name), ...o.type === 2 ? { subcommands: subsOf(o.options ?? []) } : { options: optionsOf(o.options) } }));
   function bridgeCommand(cmd) {
-    const options = (cmd.options ?? []).filter((o) => o.type !== 1 && o.type !== 2).map((o) => ({
-      name: safeName(o.name),
-      description: String(o.description ?? o.name).slice(0, 100),
-      type: TYPE_NAME[o.type] ?? "text",
-      required: !!o.required,
-      choices: o.choices?.map((c) => ({ name: String(c.name ?? c.label ?? c.value), value: c.value }))
-    }));
-    const subs2 = (cmd.options ?? []).filter((o) => o.type === 1);
-    if (subs2.length) skip(`subcommands of /${cmd.name}`);
-    const remove = P2.commands.register({
+    const defs = cmd.options ?? [], subs2 = subsOf(defs);
+    const argsOf = (args, sctx) => {
+      if (!subs2.length) return buildOpts(defs, args, sctx);
+      const at = (level, path) => {
+        const o = level.find((x) => isSub(x) && safeName(x.name) === path[0]);
+        return o ? [{ name: o.name, type: o.type, options: o.type === 2 ? at(o.options ?? [], path.slice(1)) : buildOpts(o.options ?? [], args, sctx) }] : [];
+      };
+      return at(defs, sctx?.subcommand ?? []);
+    };
+    const remove = P3.commands.register({
       name: safeName(cmd.name),
-      description: String(cmd.description ?? cmd.name).slice(0, 100),
-      options,
-      async execute(args, sctx) {
-        noteChannel(sctx?.channelId);
-        const opts = buildOpts(cmd.options?.filter((o) => o.type !== 1 && o.type !== 2), args, sctx);
-        const ctx = { channel: channelObj(sctx?.channelId), guild: state.channels.get(sctx?.channelId)?.guild_id ? state.guilds.get(state.channels.get(sctx.channelId).guild_id) ?? { id: state.channels.get(sctx.channelId).guild_id } : void 0, _sunbird: sctx };
-        const res = await cmd.execute(opts, ctx);
-        if (res == null) return;
-        if (typeof res === "string") return res;
-        if (res.cancel) return;
-        if (typeof res.content === "string" && res.content) return res.content;
+      description: said(cmd.description, cmd.name),
+      ...subs2.length ? { subcommands: subs2 } : { options: optionsOf(defs) },
+      execute(args, sctx) {
+        const channelId = sctx?.channelId ?? state.channelId;
+        noteChannel(channelId);
+        const guild = state.guildId;
+        const failed = (e) => {
+          warn(`/${cmd.name}: ${e?.message ?? e}`);
+          sctx?.reply?.(`/${cmd.name} failed: ${e?.message ?? e}`);
+        };
+        const text = (r) => (typeof r === "string" ? r : r?.cancel ? "" : typeof r?.content === "string" ? r.content : "") || void 0;
+        let res;
+        try {
+          res = cmd.execute(argsOf(args, sctx), { channel: channelObj(channelId), guild: guild ? state.guilds.get(guild) ?? { id: guild } : void 0, _sunbird: sctx });
+        } catch (e) {
+          return void failed(e);
+        }
+        if (typeof res?.then !== "function") return text(res);
+        return void res.then(async (r) => {
+          const content = text(r);
+          if (!content) return;
+          const sent = await P3.discord.post(`/channels/${channelId}/messages`, { content });
+          if (!sent.ok) throw new Error(`Discord answered HTTP ${sent.status}`);
+        }).catch(failed);
       }
     });
     report.commands.push(cmd.name);
@@ -892,14 +1353,21 @@
     onCleanup(off);
     return off;
   }
+  function fluxDispatch(e) {
+    const m = e?.message;
+    if (e?.type === "MESSAGE_DELETE" && P3.messages) P3.messages.deleteLocal(e.channelId, e.id);
+    else if (e?.type === "MESSAGE_UPDATE" && m && P3.messages) P3.messages.updateLocal({ ...m, channel_id: m.channel_id ?? m.channelId });
+    else warn(`FluxDispatcher.dispatch(${e?.type}) can't reach Phoenix`);
+    return Promise.resolve();
+  }
   var sendListeners = [];
   var editListeners = [];
   var sendHooked = false;
   var editHooked = false;
   function ensureSendHook() {
-    if (sendHooked || !P2.messages) return;
+    if (sendHooked || !P3.messages) return;
     sendHooked = true;
-    P2.messages.onSend((text, ctx) => {
+    P3.messages.onSend((text, ctx) => {
       noteChannel(ctx.channelId);
       const msg = { content: text, invalidEmojis: [], tts: false, validNonShortcutEmojis: [] };
       const extra = {};
@@ -922,9 +1390,9 @@
     });
   }
   function ensureEditHook() {
-    if (editHooked || !P2.discord?.onRequest) return;
+    if (editHooked || !P3.discord?.onRequest) return;
     editHooked = true;
-    P2.discord.onRequest({ method: "PATCH", pathIncludes: "/messages/" }, (req) => {
+    P3.discord.onRequest({ method: "PATCH", pathIncludes: "/messages/" }, (req) => {
       const m = /^\/channels\/(\d+)\/messages\/(\d+)$/.exec(req.path.split("?")[0]);
       const body = req.json();
       if (!m || typeof body?.content !== "string") return;
@@ -981,33 +1449,88 @@
       wrap: (v) => ({ type: "VOICE_STATE_UPDATES", voiceStates: [{ guildId: v.guild_id, channelId: v.channel_id, userId: v.user_id, sessionId: v.session_id, mute: !!v.mute, deaf: !!v.deaf, selfMute: !!v.self_mute, selfDeaf: !!v.self_deaf, selfVideo: !!v.self_video, selfStream: !!v.self_stream, suppress: !!v.suppress }] })
     }
   };
-  var fluxInfo = (type) => FLUX[type] ?? { sig: camelType(type), wrap: (p) => ({ type, ...camelShallow(p) }) };
+  var relationship = (type) => ({ wrap: (r) => ({ type, relationship: { id: r.user_id ?? r.id, type: r.type, nickname: r.nickname ?? null, since: r.since, user: aliasUser(r.user) } }) });
+  var channelEvent = (type) => ({ wrap: (c) => ({ type, channel: { ...c, ...channelObj(c.id), name: c.name, guild_id: c.guild_id ?? null, type: c.type } }) });
+  var memberEvent = (type) => ({ wrap: (m) => ({ type, guildId: m.guild_id, user: aliasUser(m.user), nick: m.nick ?? null, roles: m.roles ?? [], joinedAt: m.joined_at }) });
+  var voiceOf = (v, guild) => ({ guildId: v.guild_id ?? guild, channelId: v.channel_id, userId: v.user_id, sessionId: v.session_id, mute: !!v.mute, deaf: !!v.deaf, selfMute: !!v.self_mute, selfDeaf: !!v.self_deaf, selfVideo: !!v.self_video, selfStream: !!v.self_stream, suppress: !!v.suppress });
+  Object.assign(FLUX, {
+    RELATIONSHIP_ADD: relationship("RELATIONSHIP_ADD"),
+    RELATIONSHIP_REMOVE: relationship("RELATIONSHIP_REMOVE"),
+    RELATIONSHIP_UPDATE: relationship("RELATIONSHIP_UPDATE"),
+    CHANNEL_CREATE: channelEvent("CHANNEL_CREATE"),
+    CHANNEL_DELETE: channelEvent("CHANNEL_DELETE"),
+    THREAD_CREATE: channelEvent("THREAD_CREATE"),
+    THREAD_DELETE: channelEvent("THREAD_DELETE"),
+    THREAD_UPDATE: channelEvent("THREAD_UPDATE"),
+    CHANNEL_UPDATES: { sig: "channelUpdate", wrap: (c) => ({ type: "CHANNEL_UPDATES", channels: [channelEvent("").wrap(c).channel] }) },
+    GUILD_DELETE: { wrap: (g2) => ({ type: "GUILD_DELETE", guild: { id: g2.id, unavailable: !!g2.unavailable } }) },
+    GUILD_UPDATE: { wrap: (g2) => ({ type: "GUILD_UPDATE", guild: vcGuild(g2) }) },
+    GUILD_MEMBER_ADD: memberEvent("GUILD_MEMBER_ADD"),
+    GUILD_MEMBER_REMOVE: memberEvent("GUILD_MEMBER_REMOVE"),
+    GUILD_MEMBER_UPDATE: memberEvent("GUILD_MEMBER_UPDATE"),
+    PRESENCE_UPDATES: { sig: "presenceUpdate", wrap: (p) => ({ type: "PRESENCE_UPDATES", updates: [{ guildId: p.guild_id, user: aliasUser(p.user), status: p.status, activities: p.activities ?? [], clientStatus: p.client_status ?? {} }] }) },
+    POST_CONNECTION_OPEN: { sig: "ready", wrap: () => ({ type: "POST_CONNECTION_OPEN" }) }
+  });
+  Object.assign(FLUX.VOICE_STATE_UPDATES, {
+    wrap: (v) => ({ type: "VOICE_STATE_UPDATES", voiceStates: [voiceOf(v)] }),
+    also: ["voiceStateUpdateBatch", (b) => ({ type: "VOICE_STATE_UPDATES", voiceStates: (b.updated_voice_states ?? []).map((v) => voiceOf(v, b.guild_id)) })]
+  });
+  var fluxInfo = (type) => ({ sig: camelType(type), wrap: (p) => ({ type, ...camelShallow(p) }), ...FLUX[type] });
   function camelShallow(p) {
     if (!p || typeof p !== "object") return {};
     const o = {};
     for (const [k2, v] of Object.entries(p)) o[k2.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = v;
     return o;
   }
+  var LOCAL = {
+    CHANNEL_SELECT(emit) {
+      if (!P3.here) return false;
+      let last = state.channelId, live2 = true;
+      onCleanup(() => {
+        live2 = false;
+      });
+      (async () => {
+        while (live2) {
+          await P3.sleep(700);
+          const now = state.channelId;
+          if (live2 && now !== last) {
+            last = now;
+            emit({ type: "CHANNEL_SELECT", channelId: now, guildId: state.guildId });
+          }
+        }
+      })();
+    },
+    VOICE_CHANNEL_SELECT(emit) {
+      if (!P3.gateway?.voiceStateUpdate) return false;
+      let last = null;
+      P3.on(P3.gateway.voiceStateUpdate, (v) => {
+        if (!v || v.user_id !== (state.me?.id ?? P3.here?.()?.userId) || (v.channel_id ?? null) === last) return;
+        emit({ type: "VOICE_CHANNEL_SELECT", channelId: v.channel_id ?? null, currentVoiceChannelId: last, guildId: v.guild_id ?? null });
+        last = v.channel_id ?? null;
+      });
+    }
+  };
   var subs = /* @__PURE__ */ new Map();
   function fluxSubscribe(type, cb) {
-    const info = fluxInfo(type);
-    const sig = P2.gateway?.[info.sig];
     const entry = { cb, alive: true };
-    if (!sig) {
-      skip(`flux ${type}`);
-      return;
-    }
-    const list = subs.get(type) ?? [];
-    list.push(entry);
-    subs.set(type, list);
-    P2.on(sig, (p) => {
+    const call = (e) => {
       if (!entry.alive) return;
       try {
-        cb(info.wrap(p));
-      } catch (e) {
-        warn(`flux ${type}: ${e.message}`);
+        const r = cb(e);
+        r?.catch?.((x) => warn(`flux ${type}: ${x?.message ?? x}`));
+      } catch (x) {
+        warn(`flux ${type}: ${x.message}`);
       }
-    });
+    };
+    if (LOCAL[type]) {
+      if (LOCAL[type](call) === false) return skip(`flux ${type}`);
+    } else {
+      const info = fluxInfo(type), sig = P3.gateway?.[info.sig];
+      if (!sig) return skip(`flux ${type}`);
+      P3.on(sig, (p) => call(info.wrap(p ?? {})));
+      if (info.also && P3.gateway[info.also[0]]) P3.on(P3.gateway[info.also[0]], (p) => call(info.also[1](p ?? {})));
+    }
+    subs.set(type, [...subs.get(type) ?? [], entry]);
     report.flux.push(type);
   }
   function fluxUnsubscribe(type, cb) {
@@ -1018,10 +1541,10 @@
     report.interceptors++;
     for (const type of INTERCEPTED) {
       const info = FLUX[type];
-      const sig = P2.gateway?.[info.sig];
+      const sig = P3.gateway?.[info.sig];
       if (!sig) continue;
       try {
-        P2.hook(sig, { before(p) {
+        P3.hook(sig, { before(p) {
           try {
             return fn(info.wrap(p)) === true ? false : void 0;
           } catch (e) {
@@ -1061,12 +1584,13 @@
   }
   var DRY_MESSAGE = { id: "1", channel_id: "1", guild_id: "1", content: "x", type: 0, flags: 0, pinned: false, author: { id: "2", username: "u", bot: false }, attachments: [{ id: "1", url: "https://cdn.discordapp.com/attachments/1/1/x.txt", proxy_url: "https://media.discordapp.net/x.txt", filename: "x.txt", content_type: "text/plain", size: 1 }], embeds: [{ type: "rich", url: "https://example.com", title: "t" }], reactions: [{ emoji: { id: null, name: "\u{1F44D}" }, count: 1 }], sticker_items: [{ id: "1", name: "s", format_type: 1 }], mentions: [], components: [], message_snapshots: [], messageSnapshots: [] };
   function withDryState(fn) {
-    const keep = { channelId: state.channelId, ch: state.channels.get("1"), g: state.guilds.get("1"), u: state.users.get("2"), m: state.me };
-    state.channelId = "1";
+    var _a;
+    const keep = { ch: state.channels.get("1"), g: state.guilds.get("1"), u: state.users.get("2"), m: state.me };
+    setDry(true);
     state.channels.set("1", { id: "1", guild_id: "1", type: 0, name: "channel" });
-    state.guilds.set("1", { id: "1", name: "guild", owner_id: "2", roles: [{ id: "1", name: "@everyone", position: 0, permissions: "0", color: 0 }, { id: "3", name: "role", position: 1, permissions: "0", color: 255 }] });
+    state.guilds.set("1", vcGuild({ id: "1", name: "guild", owner_id: "2", roles: [{ id: "1", name: "@everyone", position: 0, permissions: "0", color: 0 }, { id: "3", name: "role", position: 1, permissions: "0", color: 255 }] }));
     state.users.set("2", vcUser({ id: "2", username: "user" }));
-    state.me ?? (state.me = vcUser({ id: "9", username: "me" }));
+    (_a = state).me ?? (_a.me = vcUser({ id: "9", username: "me" }));
     const hadRel = state.relationships.get("2"), hadVoice = state.voice.get("2");
     if (!hadRel) state.relationships.set("2", { type: 1, nickname: null });
     if (!hadVoice) state.voice.set("2", { user_id: "2", channel_id: "1", guild_id: "1" });
@@ -1075,7 +1599,7 @@
     } finally {
       hadRel ? state.relationships.set("2", hadRel) : state.relationships.delete("2");
       hadVoice ? state.voice.set("2", hadVoice) : state.voice.delete("2");
-      state.channelId = keep.channelId;
+      setDry(false);
       keep.ch ? state.channels.set("1", keep.ch) : state.channels.delete("1");
       keep.g ? state.guilds.set("1", keep.g) : state.guilds.delete("1");
       keep.u ? state.users.set("2", keep.u) : state.users.delete("2");
@@ -1128,14 +1652,17 @@
         const att = (m.attachments ?? [])[0];
         const link = att?.url ?? m.embeds?.find((e) => e?.url)?.url ?? /https?:\/\/\S+/.exec(m.content ?? "")?.[0];
         const media = att && String(att.content_type ?? "").startsWith("image") ? att.url : m.embeds?.find((e) => e?.image?.url)?.image.url;
-        return { message: vcMessage(m), msg: vcMessage(m), channel: channelObj(ctx.channelId), guildId: m.guild_id ?? state.channels.get(ctx.channelId)?.guild_id, itemSrc: media, itemHref: link, attachment: att, mediaItem: media ? { type: "IMAGE", url: media } : void 0 };
+        return { message: vcMessage(m), msg: vcMessage(m), channel: channelObj(ctx.channelId), guildId: m.guild_id ?? state.channels.get(ctx.channelId)?.guild_id ?? state.guildId, itemSrc: media, itemHref: link, attachment: att, mediaItem: media ? { type: "IMAGE", url: media } : void 0 };
       }
       if (target === "user") {
         const id = ctx.userId ?? ctx.id;
-        return { user: state.users.get(id) ?? vcUser({ id, username: id }), channel: channelObj(state.channelId), guildId: void 0, channelId: state.channelId };
+        return { user: userOf(id) ?? vcUser({ id, username: id }), channel: channelObj(state.channelId), guildId: state.guildId ?? void 0, channelId: state.channelId };
       }
-      if (target === "guild") return { guild: state.guilds.get(ctx.guildId ?? ctx.id) ?? { id: ctx.guildId ?? ctx.id }, guildId: ctx.guildId ?? ctx.id };
-      return { channel: { ...channelObj(ctx.channelId ?? ctx.id), ...state.channels.get(ctx.channelId ?? ctx.id) ?? {} }, guildId: ctx.guildId };
+      if (target === "guild") return { guild: (want("guilds"), state.guilds.get(ctx.guildId ?? ctx.id)) ?? { id: ctx.guildId ?? ctx.id }, guildId: ctx.guildId ?? ctx.id };
+      {
+        const channel = channelObj(ctx.channelId ?? ctx.id);
+        return { channel, guildId: ctx.guildId ?? channel.guild_id ?? void 0, guild: state.guilds.get(ctx.guildId ?? channel.guild_id) };
+      }
     };
     const find2 = (ctx, key) => runMenuPatch(patches, navId, propsFor(ctx)).find((r) => rowKey(r) === key);
     const press = (r) => {
@@ -1158,8 +1685,8 @@
       };
       if (row.children.length) opts.children = row.children.map((c, i) => ({ label: c.label, danger: c.danger, onPress: (ctx) => press(find2(ctx, key)?.children[i]) }));
       else opts.onPress = (ctx) => press(find2(ctx, key));
-      if (target === "message") P2.ui.addMessageAction(opts);
-      else if (P2.ui.addMenuAction) P2.ui.addMenuAction({ target, ...opts });
+      if (target === "message") P3.ui.addMessageAction(opts);
+      else if (P3.ui.addMenuAction) P3.ui.addMenuAction({ target, ...opts });
       else {
         skip(`contextMenu ${navId} (desktop only)`);
         continue;
@@ -1178,12 +1705,12 @@
   function definePlugin(def) {
     return def;
   }
-  function startPlugin(def) {
+  function startPlugin(def, needs = []) {
     report.name = def.name;
     report.description = typeof def.description === "string" ? def.description : "";
     state.pluginName = def.name;
-    GUARD("observe", observe);
-    GUARD("send hook", ensureSendHook);
+    GUARD("observe", () => observe(needs));
+    if (!P3.here) GUARD("send hook", ensureSendHook);
     report.patches = Array.isArray(def.patches) ? def.patches.length : def.patches ? 1 : 0;
     for (const k2 of ["toolboxActions", "userProfileBadge", "renderChatBarButton", "managedStyle"]) if (def[k2]) skip(k2);
     if (def.options && !def.settings) def.settings = definePluginSettings(def.options);
@@ -1202,9 +1729,9 @@
           return null;
         }
       };
-      const dry = withDryState(() => probe({ ...DRY_MESSAGE }) ?? probe({ ...DRY_MESSAGE, author: { id: state.me?.id ?? "9", username: "me", bot: false } }));
-      P2.ui.addMessageAction({
-        label: dry?.label ?? def.name,
+      const dry2 = withDryState(() => probe({ ...DRY_MESSAGE }) ?? probe({ ...DRY_MESSAGE, author: { id: state.me?.id ?? "9", username: "me", bot: false } }));
+      P3.ui.addMessageAction({
+        label: dry2?.label ?? def.name,
         visible: (ctx) => {
           noteChannel(ctx.channelId);
           return !!ctx.message && !!probe(ctx.message);
@@ -1218,9 +1745,9 @@
           }
         }
       });
-      report.menus.push(`popover: ${dry?.label ?? def.name}`);
+      report.menus.push(`popover: ${dry2?.label ?? def.name}`);
     });
-    if (def.chatBarButton?.render && P2.ui?.addComposerButton) GUARD("chatBarButton", () => {
+    if (def.chatBarButton?.render && P3.ui?.addComposerButton) GUARD("chatBarButton", () => {
       const cb = def.chatBarButton;
       const button = (ctx) => {
         const channel = channelObj(ctx?.channelId ?? state.channelId ?? "1");
@@ -1242,8 +1769,8 @@
         return;
       }
       const label = String(first.props.tooltip ?? first.props.label ?? def.name);
-      P2.ui.addComposerButton({
-        icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v4h4v2h-4v4h-2v-4H7v-2h4V7z"/></svg>',
+      P3.ui.addComposerButton({
+        icon: cb.icon && svgOf(createElement(cb.icon, {})) || svgOf(first) || '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v4h4v2h-4v4h-2v-4H7v-2h4V7z"/></svg>',
         label,
         onPress: (ctx) => {
           try {
@@ -1258,17 +1785,21 @@
     });
     const ctxMsg = (ctx) => ({ message: vcMessage(ctx.message), channel: channelObj(ctx.channelId), channelId: ctx.channelId, guildId: ctx.message?.guild_id });
     const text = (node) => textOf(node).trim();
-    if (def.renderMessageAccessory && P2.ui?.addMessageAccessory) GUARD("renderMessageAccessory", () => {
+    if (def.renderMessageAccessory && P3.ui?.addMessageAccessory) GUARD("renderMessageAccessory", () => {
       report.rendered.push("renderMessageAccessory");
-      P2.ui.addMessageAccessory({ placement: "content", render: (ctx) => ctx.message ? text(def.renderMessageAccessory(ctxMsg(ctx))) || null : null });
+      P3.ui.addMessageAccessory({ placement: "content", render: (ctx) => ctx.message ? text(def.renderMessageAccessory(ctxMsg(ctx))) || null : null });
     });
-    if (def.renderMessageDecoration && P2.ui?.addMessageAccessory) GUARD("renderMessageDecoration", () => {
+    if (def.renderMessageDecoration && P3.ui?.addMessageAccessory) GUARD("renderMessageDecoration", () => {
       report.rendered.push("renderMessageDecoration");
-      P2.ui.addMessageAccessory({ placement: "header", render: (ctx) => ctx.message ? text(def.renderMessageDecoration(ctxMsg(ctx))) || null : null });
+      P3.ui.addMessageAccessory({ placement: "header", render: (ctx) => ctx.message ? text(def.renderMessageDecoration(ctxMsg(ctx))) || null : null });
     });
-    if (def.renderMemberListDecorator && P2.ui?.addMemberDecoration) GUARD("renderMemberListDecorator", () => {
+    if (def.renderMemberListDecorator && P3.ui?.addMemberDecoration) GUARD("renderMemberListDecorator", () => {
       report.rendered.push("renderMemberListDecorator");
-      P2.ui.addMemberDecoration({ render: ({ userId }) => text(def.renderMemberListDecorator({ user: state.users.get(userId) ?? vcUser({ id: userId }), activities: [], isMobile: false })) || null });
+      P3.ui.addMemberDecoration({ render: ({ userId }) => {
+        const tree = def.renderMemberListDecorator({ user: userOf(userId) ?? vcUser({ id: userId }), activities: state.presences.get(userId)?.activities ?? [], isMobile: false });
+        const svg = svgOf(tree), said2 = text(tree);
+        return svg ? { text: said2, icons: [{ svg }] } : said2 || null;
+      } });
     });
     if (def.start) GUARD("start", () => {
       const r = def.start();
@@ -1307,24 +1838,24 @@
     update: () => update
   });
   var k = (key) => `ds:${typeof key === "string" ? key : JSON.stringify(key)}`;
-  var get = async (key) => P2.storage.get(k(key));
+  var get = async (key) => P3.storage.get(k(key));
   var set = async (key, value) => {
-    P2.storage.set(k(key), value);
+    P3.storage.set(k(key), value);
   };
   var del = async (key) => {
-    P2.storage.delete(k(key));
+    P3.storage.delete(k(key));
   };
   var update = async (key, fn) => {
-    P2.storage.set(k(key), fn(P2.storage.get(k(key))));
+    P3.storage.set(k(key), fn(P3.storage.get(k(key))));
   };
-  var keys = async () => P2.storage.keys().filter((x) => x.startsWith("ds:")).map((x) => x.slice(3));
-  var entries = async () => keys().then((ks) => ks.map((x) => [x, P2.storage.get(k(x))]));
-  var getMany = async (ks) => ks.map((x) => P2.storage.get(k(x)));
+  var keys = async () => P3.storage.keys().filter((x) => x.startsWith("ds:")).map((x) => x.slice(3));
+  var entries = async () => keys().then((ks) => ks.map((x) => [x, P3.storage.get(k(x))]));
+  var getMany = async (ks) => ks.map((x) => P3.storage.get(k(x)));
   var setMany = async (es) => {
-    for (const [a, b] of es) P2.storage.set(k(a), b);
+    for (const [a, b] of es) P3.storage.set(k(a), b);
   };
   var clear = async () => {
-    for (const x of P2.storage.keys()) if (x.startsWith("ds:")) P2.storage.delete(x);
+    for (const x of P3.storage.keys()) if (x.startsWith("ds:")) P3.storage.delete(x);
   };
   var createStore = () => ({});
   var promisifyRequest = async (x) => x;
@@ -1433,141 +1964,42 @@
 
   // shims/webpack-common.js
   var { useState: useState2, useEffect: useEffect2, useLayoutEffect: useLayoutEffect2, useMemo: useMemo2, useCallback: useCallback2, useRef: useRef2, useReducer: useReducer2, useContext: useContext2, createContext: createContext2, Fragment: Fragment2, memo: memo2, forwardRef: forwardRef2 } = react_exports;
-  var ReactDOM = stub("ReactDOM");
-  var createRoot = stub("createRoot");
   var noop = () => {
   };
+  var NEEDS = { UserStore: "users", ChannelStore: "channels", GuildStore: "guilds", GuildRoleStore: "guilds", GuildMemberStore: "members", MessageStore: "messages", RelationshipStore: "relationships", VoiceStateStore: "voice", PresenceStore: "presences" };
   var store2 = (name, impl) => new Proxy({ addChangeListener: noop, removeChangeListener: noop, addReactChangeListener: noop, removeReactChangeListener: noop, ...impl }, {
-    get: (t, k2) => k2 in t ? t[k2] : typeof k2 === "symbol" || k2 === "then" ? void 0 : stub(`${name}.${String(k2)}`)
+    get: (t, k2) => (NEEDS[name] && want(NEEDS[name]), k2 in t ? t[k2] : typeof k2 === "symbol" || k2 === "then" ? void 0 : stub(`${name}.${String(k2)}`))
   });
-  var UserStore = store2("UserStore", {
+  var UserStore = /* @__PURE__ */ store2("UserStore", {
     getCurrentUser: () => state.me,
-    getUser: (id) => state.users.get(id),
+    getUser: userOf,
     getUsers: () => Object.fromEntries(state.users),
     getUserCount: () => state.users.size,
     findByTag: (name) => [...state.users.values()].find((u) => u.username === name),
     filter: (fn) => [...state.users.values()].filter(fn),
     forEach: (fn) => state.users.forEach(fn)
   });
-  var ChannelStore = store2("ChannelStore", {
-    getChannel: (id) => id ? channelObj(id) : void 0,
-    getBasicChannel: (id) => id ? channelObj(id) : void 0,
-    hasChannel: (id) => state.channels.has(id),
-    getDMFromUserId: () => void 0,
-    getMutableGuildChannelsForGuild: (g2) => Object.fromEntries([...state.channels].filter(([, c]) => c.guild_id === g2)),
-    getChannelIds: (g2) => [...state.channels].filter(([, c]) => c.guild_id === g2).map(([id]) => id),
-    getSortedPrivateChannels: () => []
-  });
-  var SelectedChannelStore = store2("SelectedChannelStore", {
+  var SelectedChannelStore = /* @__PURE__ */ store2("SelectedChannelStore", {
     getChannelId: () => state.channelId,
     getCurrentlySelectedChannelId: () => state.channelId,
     getMostRecentSelectedTextChannelId: () => state.channelId,
     getVoiceChannelId: () => state.voice.get(state.me?.id)?.channel_id ?? null,
     getLastSelectedChannelId: () => state.channelId
   });
-  var SelectedGuildStore = store2("SelectedGuildStore", {
-    getGuildId: () => state.channels.get(state.channelId)?.guild_id ?? null,
-    getLastSelectedGuildId: () => state.channels.get(state.channelId)?.guild_id ?? null
+  var SelectedGuildStore = /* @__PURE__ */ store2("SelectedGuildStore", {
+    getGuildId: () => state.guildId,
+    getLastSelectedGuildId: () => state.guildId
   });
-  var GuildStore = store2("GuildStore", {
-    getGuild: (id) => state.guilds.has(id) ? { ...state.guilds.get(id), ownerId: state.guilds.get(id).owner_id, roles: Object.fromEntries((state.guilds.get(id).roles ?? []).map((r) => [r.id, r])) } : void 0,
-    getGuilds: () => Object.fromEntries([...state.guilds].map(([id, g2]) => [id, { ...g2, ownerId: g2.owner_id }])),
-    getGuildIds: () => [...state.guilds.keys()],
-    getGuildCount: () => state.guilds.size,
-    getRoles: (id) => Object.fromEntries((state.guilds.get(id)?.roles ?? []).map((r) => [r.id, r])),
-    getRole: (g2, r) => (state.guilds.get(g2)?.roles ?? []).find((x) => x.id === r)
-  });
-  var GuildRoleStore = store2("GuildRoleStore", {
-    getRole: (g2, r) => (state.guilds.get(g2)?.roles ?? []).find((x) => x.id === r),
-    getSortedRoles: (g2) => [...state.guilds.get(g2)?.roles ?? []].sort((a, b) => b.position - a.position),
-    getRolesSnapshot: (g2) => Object.fromEntries((state.guilds.get(g2)?.roles ?? []).map((r) => [r.id, r])),
-    getEveryoneRole: (g2) => (state.guilds.get(g2)?.roles ?? []).find((r) => r.id === g2)
-  });
-  var GuildMemberStore = store2("GuildMemberStore", {
-    getMember: (g2, u) => {
-      const m = state.members.get(`${g2}:${u}`);
-      return m && { ...m, userId: u, guildId: g2 };
-    },
-    getNick: (g2, u) => state.members.get(`${g2}:${u}`)?.nick ?? null,
-    isMember: (g2, u) => state.members.has(`${g2}:${u}`),
-    getMemberIds: (g2) => [...state.members.values()].filter((m) => m.guildId === g2).map((m) => m.userId),
-    getTrueMember: (g2, u) => state.members.get(`${g2}:${u}`)
-  });
-  var msgList = (id) => {
-    const arr = [...state.messages.get(id) ?? []];
-    return Object.assign(arr, {
-      toArray: () => arr,
-      get: (mid) => arr.find((m) => m.id === mid),
-      last: () => arr[arr.length - 1],
-      first: () => arr[0],
-      getByIndex: (i) => arr[i],
-      forEach: (fn) => arr.forEach(fn),
-      map: (fn) => arr.map(fn),
-      _array: arr,
-      hasMoreAfter: false,
-      hasMoreBefore: true,
-      ready: true
-    });
-  };
-  var MessageStore = store2("MessageStore", {
-    getMessage: (c, id) => (state.messages.get(c) ?? []).find((m) => m.id === id),
-    getMessages: msgList,
-    getLastMessage: (c) => (state.messages.get(c) ?? []).at(-1),
-    getRawMessages: (c) => Object.fromEntries((state.messages.get(c) ?? []).map((m) => [m.id, m])),
-    jumpedMessageId: () => void 0
-  });
-  var REL = { friend: 1, blocked: 2, incoming: 3, outgoing: 4, implicit: 5 };
-  var RelationshipStore = store2("RelationshipStore", {
-    getRelationshipType: (id) => state.relationships.get(id)?.type ?? 0,
-    isFriend: (id) => state.relationships.get(id)?.type === REL.friend,
-    isBlocked: (id) => state.relationships.get(id)?.type === REL.blocked,
-    isBlockedOrIgnored: (id) => state.relationships.get(id)?.type === REL.blocked,
-    isIgnored: () => false,
-    isIgnoredForMessage: () => false,
-    getNickname: (id) => state.relationships.get(id)?.nickname ?? null,
-    getFriendIDs: () => [...state.relationships].filter(([, r]) => r.type === REL.friend).map(([id]) => id),
-    getBlockedIDs: () => [...state.relationships].filter(([, r]) => r.type === REL.blocked).map(([id]) => id),
-    getPendingCount: () => [...state.relationships.values()].filter((r) => r.type === REL.incoming).length,
-    getRelationships: () => Object.fromEntries([...state.relationships].map(([id, r]) => [id, r.type])),
-    getMutualFriends: () => []
-  });
-  var VoiceStateStore = store2("VoiceStateStore", {
-    getVoiceStateForUser: (id) => {
-      const v = state.voice.get(id);
-      return v && voiceState(v);
-    },
-    getVoiceStatesForChannel: (c) => Object.fromEntries([...state.voice.values()].filter((v) => v.channel_id === c).map((v) => [v.user_id, voiceState(v)])),
-    getAllVoiceStates: () => ({}),
-    getVoiceChannelId: (id) => state.voice.get(id)?.channel_id,
-    isInChannel: (c, id) => state.voice.get(id ?? state.me?.id)?.channel_id === c
-  });
-  var voiceState = (v) => ({ userId: v.user_id, channelId: v.channel_id, guildId: v.guild_id, sessionId: v.session_id, mute: !!v.mute, deaf: !!v.deaf, selfMute: !!v.self_mute, selfDeaf: !!v.self_deaf, selfVideo: !!v.self_video, selfStream: !!v.self_stream });
-  var PermissionStore = store2("PermissionStore", { can: () => true, canWithPartialContext: () => true, getChannelPermissions: () => 0n, getGuildPermissions: () => 0n });
-  var UserProfileStore = store2("UserProfileStore", { getUserProfile: () => void 0, isFetchingProfile: () => false });
-  var PresenceStore = store2("PresenceStore", { getStatus: () => "offline", getActivities: () => [], getState: () => ({}) });
-  var MediaEngineStore = store2("MediaEngineStore", {});
-  var ThemeStore = store2("ThemeStore", { theme: "dark", isDarkTheme: () => true });
-  var EmojiStore = store2("EmojiStore", { getCustomEmojiById: () => void 0, getGuildEmoji: (g2) => state.guilds.get(g2)?.emojis ?? [], getUsableCustomEmojis: () => [], getDisambiguatedEmojiContext: () => ({}) });
-  var WindowStore = store2("WindowStore", { isFocused: () => true });
-  var StreamerModeStore = store2("StreamerModeStore", { enabled: false });
-  var AuthenticationStore = store2("AuthenticationStore", { getId: () => state.me?.id, isAuthenticated: () => !!state.me });
-  var ApplicationStreamingStore = store2("ApplicationStreamingStore", { getAllActiveStreams: () => [], getCurrentUserActiveStream: () => null });
-  var DraftStore = store2("DraftStore", { getDraft: () => "" });
-  var ReadStateStore = store2("ReadStateStore", { getUnreadCount: () => 0, hasUnread: () => false, getMentionCount: () => 0 });
   var FluxDispatcher = {
     subscribe: fluxSubscribe,
     unsubscribe: fluxUnsubscribe,
     addInterceptor: fluxAddInterceptor,
-    dispatch: (e) => {
-      warn(`FluxDispatcher.dispatch(${e?.type}) can't reach Phoenix`);
-      return Promise.resolve();
-    },
+    dispatch: fluxDispatch,
     _interceptors: [],
     isDispatching: () => false,
     waitForDispatch: () => Promise.resolve(),
     wait: (f) => f()
   };
-  var Flux = stub("Flux");
   var withQuery = (url, query) => {
     if (!query) return url;
     const q = typeof query === "string" ? query : new URLSearchParams(query).toString();
@@ -1576,7 +2008,7 @@
   var rest = (method) => async (req) => {
     const path = withQuery(typeof req === "string" ? req : req.url, req?.query);
     const body = typeof req === "string" ? void 0 : req.body;
-    const res = await P2.discord.request(path, { method, body, headers: req?.headers });
+    const res = await P3.discord.request(path, { method, body, headers: req?.headers });
     let data;
     try {
       data = res.json();
@@ -1646,60 +2078,70 @@
     USE_APPLICATION_COMMANDS: 1n << 31n,
     MODERATE_MEMBERS: 1n << 40n
   };
-  var showToast = (m) => P2.ui.toast(typeof m === "string" ? m : String(m?.text ?? m?.message ?? ""));
+  var showToast = (m) => P3.ui.toast(typeof m === "string" ? m : String(m?.text ?? m?.message ?? ""));
   var Alerts = {
     show: async ({ title, body, confirmText = "OK", cancelText, onConfirm, onCancel }) => {
       const text = typeof body === "string" ? body : textOf(body);
-      const pick = await P2.ui.choose({ title: typeof title === "string" ? title : void 0, message: text || " ", options: cancelText ? [confirmText, cancelText] : [confirmText] });
-      if (pick === 0) onConfirm?.();
+      const pick2 = await P3.ui.choose({ title: typeof title === "string" ? title : void 0, message: text || " ", options: cancelText ? [confirmText, cancelText] : [confirmText] });
+      if (pick2 === 0) onConfirm?.();
       else onCancel?.();
     },
     close: noop,
     confirm: async () => false
   };
   var Parser = { parse: (s2) => s2, parseTopic: (s2) => s2, defaultRules: {}, reactParserFor: () => (s2) => s2 };
-  var openModal = () => {
-    warn("modals aren't available on Phoenix");
+  var openModal = (render) => {
+    let open = true;
+    const props = { transitionState: 1, onClose: () => {
+      open = false;
+    } };
+    try {
+      const lines = [], buttons = [];
+      const walk = (nodes, line) => {
+        for (const n of nodes) {
+          if (!isElement(n)) {
+            line.push(String(n));
+            continue;
+          }
+          const { props: p } = n, label = textOf(p.children).trim() || (typeof p.text === "string" ? p.text : typeof p.label === "string" ? p.label : "");
+          if (typeof p.onClick === "function" && label) {
+            if (!buttons.some((b) => b.label === label)) buttons.push({ label, run: p.onClick });
+            continue;
+          }
+          if (typeof n.type === "string" && /^(span|b|i|strong|em|a|code)$/.test(n.type)) walk(p.children, line);
+          else {
+            const own = [];
+            walk(p.children, own);
+            const t = own.join("").trim();
+            if (t) lines.push(t);
+          }
+        }
+      };
+      const rest2 = [];
+      walk(expand(render(props)), rest2);
+      if (rest2.join("").trim()) lines.push(rest2.join("").trim());
+      if (!lines.length && !buttons.length) {
+        warn("this window has nothing Phoenix can show");
+        P3.ui.toast("Phoenix can't show this plugin's window");
+        return "modal";
+      }
+      P3.ui.showSheet({ title: lines.length > 1 ? lines.shift().slice(0, 120) : void 0, text: lines.join("\n") || " ", options: buttons.slice(0, 8).map((b) => b.label) }).then((i) => {
+        if (open && i >= 0) buttons[i]?.run({});
+      });
+    } catch (e) {
+      warn(`window: ${e?.message ?? e}`);
+      P3.ui.toast("Phoenix can't show this plugin's window");
+    }
     return "modal";
   };
   var closeModal = noop;
-  var ModalRoot = stub("ModalRoot");
-  var ModalHeader = stub("ModalHeader");
-  var ModalContent = stub("ModalContent");
-  var ModalFooter = stub("ModalFooter");
-  var ModalCloseButton = stub("ModalCloseButton");
   var ContextMenuApi = { openContextMenu: noop, closeContextMenu: noop, openContextMenuLazy: noop };
   var MenuC = {};
   for (const t of ["Menu", "MenuItem", "MenuGroup", "MenuSeparator", "MenuCheckboxItem", "MenuRadioItem", "MenuControlItem", "MenuSliderControl", "MenuSearchControl"]) MenuC[t] = t;
   var Menu = MenuC;
   var Tooltip = ({ children }) => typeof children === "function" ? children({}) : children;
-  var TextInput = stub("TextInput");
-  var TextArea = stub("TextArea");
-  var Select = stub("Select");
-  var SearchableSelect = stub("SearchableSelect");
-  var Switch = stub("Switch");
-  var Slider = stub("Slider");
-  var Button = stub("Button");
-  var Clickable = stub("Clickable");
-  var Text = stub("Text");
-  var Forms = stub("Forms");
-  var Avatar = stub("Avatar");
-  var Popout = stub("Popout");
-  var Timestamp = stub("Timestamp");
-  var lodash = stub("lodash");
-  var moment = stub("moment");
-  var zustand = stub("zustand");
-  var i18n = stub("i18n");
-  var SettingsRouter = stub("SettingsRouter");
-  var SettingsRouterAction = stub("SettingsRouterAction");
-  var ExpressionPickerStore = stub("ExpressionPickerStore");
-  var ComponentDispatch = stub("ComponentDispatch");
-  var InviteActions = stub("InviteActions");
-  var FluxHooks = stub("FluxHooks");
-  var FocusLock = stub("FocusLock");
-  var TextAreaRef = stub("TextAreaRef");
-  var ChannelActionCreators = stub("ChannelActionCreators");
-  var GuildActions = stub("GuildActions");
+  var TextInput = /* @__PURE__ */ stub("TextInput");
+  var Clickable = /* @__PURE__ */ stub("Clickable");
 
   // bridge-shim:@webpack/common::Equicord/src/equicordplugins/songSpotlight.desktop/lib/stores/AuthorizationStore.ts
   var zustandCreate = stub("@webpack/common.zustandCreate");
@@ -1921,7 +2363,7 @@
 
   // bridge-stub:@components/Button::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/index.tsx
   var settings_default = stub("@components/Button");
-  var Button2 = stub("@components/Button.Button");
+  var Button = stub("@components/Button.Button");
 
   // bridge-stub:@components/ErrorBoundary::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/index.tsx
   var settings_default2 = stub("@components/ErrorBoundary");
@@ -1932,7 +2374,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/index.tsx
   var settings_default4 = stub("@components/Text");
-  var Text2 = stub("@components/Text.Text");
+  var Text = stub("@components/Text.Text");
 
   // bridge-shim:@webpack/common::Equicord/src/equicordplugins/songSpotlight.desktop/lib/oauth2.tsx
   var OAuth2AuthorizeModal = stub("@webpack/common.OAuth2AuthorizeModal");
@@ -1966,22 +2408,22 @@
       })())].join(" ");
     }
     log(...a) {
-      P2.log.info(this.fmt(a));
+      P3.log.info(this.fmt(a));
     }
     info(...a) {
-      P2.log.info(this.fmt(a));
+      P3.log.info(this.fmt(a));
     }
     debug(...a) {
-      P2.log.debug(this.fmt(a));
+      P3.log.debug(this.fmt(a));
     }
     warn(...a) {
-      P2.log.warn(this.fmt(a));
+      P3.log.warn(this.fmt(a));
     }
     error(...a) {
-      P2.log.error(this.fmt(a));
+      P3.log.error(this.fmt(a));
     }
     errorCustomFmt(_c, ...a) {
-      P2.log.error(this.fmt(a));
+      P3.log.error(this.fmt(a));
     }
   };
 
@@ -2055,7 +2497,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/common.tsx
   var common_default = stub("@components/Text");
-  var Text3 = stub("@components/Text.Text");
+  var Text2 = stub("@components/Text.Text");
 
   // bridge-stub:@debug/loadLazyChunks::Equicord/src/utils/misc.ts
   var misc_default = stub("@debug/loadLazyChunks");
@@ -2759,7 +3201,7 @@
   var Spinner = findByCodeLazy('"pulsingEllipsis"');
   function ExplicitTag({ className }) {
     return /* @__PURE__ */ __h(Tooltip, { text: "Explicit" }, (tooltipProps) => /* @__PURE__ */ __h(
-      Text3,
+      Text2,
       {
         ...tooltipProps,
         size: "xs",
@@ -2990,7 +3432,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/SongList.tsx
   var SongList_default4 = stub("@components/Text");
-  var Text4 = stub("@components/Text.Text");
+  var Text3 = stub("@components/Text.Text");
 
   // bridge-stub:@song-spotlight/api/util::Equicord/src/equicordplugins/songSpotlight.desktop/ui/components/ServiceIcon.tsx
   var ServiceIcon_default = stub("@song-spotlight/api/util");
@@ -3031,7 +3473,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/AddSong.tsx
   var AddSong_default4 = stub("@components/Text");
-  var Text5 = stub("@components/Text.Text");
+  var Text4 = stub("@components/Text.Text");
 
   // bridge-stub:@song-spotlight/api/handlers::Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/AddSong.tsx
   var AddSong_default5 = stub("@song-spotlight/api/handlers");
@@ -3059,12 +3501,12 @@
             onClick: async () => {
               setPending(true);
               try {
-                const parsed = await Native.parseLink(url);
-                if (!parsed) {
+                const parsed2 = await Native.parseLink(url);
+                if (!parsed2) {
                   setError("Invalid link");
                   return setPending(false);
                 }
-                const result = onAdd(parsed);
+                const result = onAdd(parsed2);
                 if (result) {
                   setError(result);
                   return setPending(false);
@@ -3079,7 +3521,7 @@
           }
         ]
       },
-      /* @__PURE__ */ __h(Flex3, { flexDirection: "column", gap: "10px" }, /* @__PURE__ */ __h(Text5, { size: "md", weight: "normal", className: cl("sub") }, "Song Spotlight supports these services: ", /* @__PURE__ */ __h("b", null, parsers.map((x) => x.label).join(", "))), /* @__PURE__ */ __h(
+      /* @__PURE__ */ __h(Flex3, { flexDirection: "column", gap: "10px" }, /* @__PURE__ */ __h(Text4, { size: "md", weight: "normal", className: cl("sub") }, "Song Spotlight supports these services: ", /* @__PURE__ */ __h("b", null, parsers.map((x) => x.label).join(", "))), /* @__PURE__ */ __h(
         TextInput,
         {
           placeholder: "https://open.spotify.com/...",
@@ -3112,7 +3554,7 @@
           ));
         }
       },
-      /* @__PURE__ */ __h(Flex3, { alignItems: "center", gap: "12px", className: cl("editable-song", "add-song") }, /* @__PURE__ */ __h(PlusIcon, { width: 28, height: 28, className: cl("icon") }), /* @__PURE__ */ __h(Flex3, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Text5, { size: "md", weight: "medium" }, "Add song")))
+      /* @__PURE__ */ __h(Flex3, { alignItems: "center", gap: "12px", className: cl("editable-song", "add-song") }, /* @__PURE__ */ __h(PlusIcon, { width: 28, height: 28, className: cl("icon") }), /* @__PURE__ */ __h(Flex3, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Text4, { size: "md", weight: "medium" }, "Add song")))
     );
   }
 
@@ -3124,14 +3566,14 @@
   var copyWithToast = stub("@utils/discord.copyWithToast");
 
   // vendor/Equicord/src/equicordplugins/songSpotlight.desktop/ui/settings/SongList.tsx
-  function EditableSong({ index, song, insert, setSongRef, onDrag, onDrop, onRemove }) {
+  function EditableSong({ index: index2, song, insert, setSongRef, onDrag, onDrop, onRemove }) {
     const { render, failed } = useRender(song);
     const [dragging, setDragging] = useState2(false);
-    const refCallback = useCallback2((div) => setSongRef(index, div), [index, setSongRef]);
+    const refCallback = useCallback2((div) => setSongRef(index2, div), [index2, setSongRef]);
     const dragCallback = useCallback2((event) => {
       setDragging(true);
-      onDrag(index, event);
-    }, [index, onDrag]);
+      onDrag(index2, event);
+    }, [index2, onDrag]);
     const dragEndCallback = useCallback2(() => {
       setDragging(false);
       onDrop(song);
@@ -3179,7 +3621,7 @@
         ref: refCallback,
         className: cl("editable-song-container")
       },
-      /* @__PURE__ */ __h(Flex2, { alignItems: "center", gap: "12px", className: cl("editable-song") }, /* @__PURE__ */ __h(ServiceIcon, { width: 28, height: 28, service: song.service }), failed ? /* @__PURE__ */ __h(Text4, { size: "md", weight: "normal", className: cl("errored") }, "Failed to load!") : /* @__PURE__ */ __h(Flex2, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Text4, { size: "md", weight: "medium", className: cl("clamped") }, render ? render.label : "..."), /* @__PURE__ */ __h(Text4, { size: "sm", weight: "normal", className: cl("clamped", "sub") }, render ? render.sublabel : "...")))
+      /* @__PURE__ */ __h(Flex2, { alignItems: "center", gap: "12px", className: cl("editable-song") }, /* @__PURE__ */ __h(ServiceIcon, { width: 28, height: 28, service: song.service }), failed ? /* @__PURE__ */ __h(Text3, { size: "md", weight: "normal", className: cl("errored") }, "Failed to load!") : /* @__PURE__ */ __h(Flex2, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Text3, { size: "md", weight: "medium", className: cl("clamped") }, render ? render.label : "..."), /* @__PURE__ */ __h(Text3, { size: "sm", weight: "normal", className: cl("clamped", "sub") }, render ? render.sublabel : "...")))
     );
   }
   function SongList({ localData, setLocalData }) {
@@ -3201,15 +3643,15 @@
     );
     const songs = useRef2(/* @__PURE__ */ new Map());
     const [insert, setInsert] = useState2();
-    const handleRef = useCallback2((index, element) => {
-      if (element) songs.current.set(index, element);
-      else songs.current.delete(index);
+    const handleRef = useCallback2((index2, element) => {
+      if (element) songs.current.set(index2, element);
+      else songs.current.delete(index2);
     }, []);
-    const handleDrag = useCallback2((index, event) => {
-      const mapped = songs.current.entries().map(([index2, element]) => {
+    const handleDrag = useCallback2((index2, event) => {
+      const mapped = songs.current.entries().map(([index3, element]) => {
         const rect = element.getBoundingClientRect();
         return {
-          index: index2,
+          index: index3,
           top: rect.top,
           bottom: rect.bottom,
           size: rect.height
@@ -3217,9 +3659,9 @@
       }).toArray().sort((a, b) => a.index - b.index);
       const last = mapped[mapped.length - 1];
       const spots = [
-        ...mapped.map(({ index: index2, top, size }) => ({ spot: index2, position: top, size })),
+        ...mapped.map(({ index: index3, top, size }) => ({ spot: index3, position: top, size })),
         { spot: last.index + 1, position: last.bottom, size: last.size }
-      ].filter(({ spot }) => spot !== index && spot !== index + 1);
+      ].filter(({ spot }) => spot !== index2 && spot !== index2 + 1);
       let closest, closestDist = Infinity;
       for (const { spot, position, size } of spots) {
         const dist = Math.abs(event.clientY - position);
@@ -3318,7 +3760,7 @@
       showToast({ text: "Imported songs from clipboard!", variant: "success" });
     }, [pending]);
     return /* @__PURE__ */ __h(
-      Button2,
+      Button,
       {
         variant: "secondary",
         onClick: async () => {
@@ -3351,15 +3793,15 @@
     useEffect2(() => {
       if (isAuthorized() && !localData) getData().then(() => setPending(false));
     }, [isAuthorized()]);
-    if (!isAuthorized()) return /* @__PURE__ */ __h(Button2, { onClick: () => presentOAuth2Modal() }, "Sign in to Song Spotlight");
-    return /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "20px" }, /* @__PURE__ */ __h(Text2, { size: "md", weight: "normal" }, "You can also view your songs via the ", Parser.parse("</songspotlight:1468320979938971802>"), " command!"), localData ? /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "12px" }, /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: 0 }, /* @__PURE__ */ __h(Text2, { size: "lg", weight: "semibold" }, "Songs"), self2?.at && /* @__PURE__ */ __h(Text2, { size: "xs", weight: "normal", className: cl("sub") }, "Last updated ", /* @__PURE__ */ __h("b", null, Intl.DateTimeFormat().format(new Date(self2.at))))), /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "6px" }, /* @__PURE__ */ __h(
+    if (!isAuthorized()) return /* @__PURE__ */ __h(Button, { onClick: () => presentOAuth2Modal() }, "Sign in to Song Spotlight");
+    return /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "20px" }, /* @__PURE__ */ __h(Text, { size: "md", weight: "normal" }, "You can also view your songs via the ", Parser.parse("</songspotlight:1468320979938971802>"), " command!"), localData ? /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "12px" }, /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: 0 }, /* @__PURE__ */ __h(Text, { size: "lg", weight: "semibold" }, "Songs"), self2?.at && /* @__PURE__ */ __h(Text, { size: "xs", weight: "normal", className: cl("sub") }, "Last updated ", /* @__PURE__ */ __h("b", null, Intl.DateTimeFormat().format(new Date(self2.at))))), /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "6px" }, /* @__PURE__ */ __h(
       SongList,
       {
         localData,
         setLocalData
       }
     )), /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "8px" }, /* @__PURE__ */ __h("div", { className: cl("twin-buttons") }, /* @__PURE__ */ __h(
-      Button2,
+      Button,
       {
         variant: "secondary",
         onClick: () => copyWithToast2(JSON.stringify(localData)),
@@ -3375,7 +3817,7 @@
         onImport: setLocalData
       }
     )), /* @__PURE__ */ __h(
-      Button2,
+      Button,
       {
         variant: "primary",
         onClick: async () => {
@@ -3390,8 +3832,8 @@
         disabled: isSame || pending
       },
       "Save"
-    ))) : /* @__PURE__ */ __h(Spinner, { type: Spinner.Type.WANDERING_CUBES }), /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "12px" }, /* @__PURE__ */ __h(Text2, { size: "lg", weight: "semibold" }, "Authorization"), /* @__PURE__ */ __h("div", { className: cl("twin-buttons") }, /* @__PURE__ */ __h(
-      Button2,
+    ))) : /* @__PURE__ */ __h(Spinner, { type: Spinner.Type.WANDERING_CUBES }), /* @__PURE__ */ __h(Flex, { flexDirection: "column", gap: "12px" }, /* @__PURE__ */ __h(Text, { size: "lg", weight: "semibold" }, "Authorization"), /* @__PURE__ */ __h("div", { className: cl("twin-buttons") }, /* @__PURE__ */ __h(
+      Button,
       {
         variant: "dangerPrimary",
         onClick: () => {
@@ -3402,7 +3844,7 @@
       },
       "Sign out"
     ), /* @__PURE__ */ __h(
-      Button2,
+      Button,
       {
         variant: "dangerSecondary",
         onClick: () => Alerts.show({
@@ -3481,7 +3923,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/ProfileSongs.tsx
   var ProfileSongs_default4 = stub("@components/Text");
-  var Text6 = stub("@components/Text.Text");
+  var Text5 = stub("@components/Text.Text");
 
   // bridge-stub:@song-spotlight/api/util::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/ProfileSongs.tsx
   var ProfileSongs_default5 = stub("@song-spotlight/api/util");
@@ -3504,15 +3946,15 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/index.tsx
   var songs_default4 = stub("@components/Text");
-  var Text7 = stub("@components/Text.Text");
+  var Text6 = stub("@components/Text.Text");
 
   // vendor/Equicord/src/equicordplugins/songSpotlight.desktop/ui/components/AudioPlayer.tsx
-  function AudioItem({ audio, index, handleRef, handleLoaded, handleStopped }) {
-    const refCallback = useCallback2((node) => handleRef(index, node), [index, handleRef]);
-    const loadedCallback = useCallback2(() => handleLoaded(index, true), [index, handleLoaded]);
-    const erroredCallback = useCallback2(() => handleLoaded(index, false), [index, handleLoaded]);
-    const pausedCallback = useCallback2(() => handleStopped(index), [index, handleStopped]);
-    const endedCallback = useCallback2(() => handleStopped(index, true), [index, handleStopped]);
+  function AudioItem({ audio, index: index2, handleRef, handleLoaded, handleStopped }) {
+    const refCallback = useCallback2((node) => handleRef(index2, node), [index2, handleRef]);
+    const loadedCallback = useCallback2(() => handleLoaded(index2, true), [index2, handleLoaded]);
+    const erroredCallback = useCallback2(() => handleLoaded(index2, false), [index2, handleLoaded]);
+    const pausedCallback = useCallback2(() => handleStopped(index2), [index2, handleStopped]);
+    const endedCallback = useCallback2(() => handleStopped(index2, true), [index2, handleStopped]);
     return /* @__PURE__ */ __h(
       "audio",
       {
@@ -3528,41 +3970,41 @@
   }
   var BASE_VOLUME = 0.35;
   var globalPlaying = void 0;
-  function AudioPlayer2({ audioRef, list, playing, setPlaying, setLoadedAudio }) {
-    const audios = useMemo2(() => list.map((x) => x.audio), [list]);
+  function AudioPlayer2({ audioRef, list: list2, playing, setPlaying, setLoadedAudio }) {
+    const audios = useMemo2(() => list2.map((x) => x.audio), [list2]);
     const nodes = useRef2(/* @__PURE__ */ new Map());
     const loaded = useRef2(/* @__PURE__ */ new Set());
     const nodeEvents = useRef2(/* @__PURE__ */ new Map());
-    const handleRef = useCallback2((index, node) => {
+    const handleRef = useCallback2((index2, node) => {
       if (node) {
         let timeUpdated = function() {
           if (node && node.currentTime >= endTime) {
             node.volume = 0;
-            handleStopped(index, true);
+            handleStopped(index2, true);
           }
         };
-        nodes.current.set(index, node);
-        const audio = audios[index];
+        nodes.current.set(index2, node);
+        const audio = audios[index2];
         if (audio?.previewStart === void 0 || !audio.previewSlice) return;
         const endTime = (audio.previewStart + audio.previewSlice) / 1e3;
         node.addEventListener("timeupdate", timeUpdated);
-        nodeEvents.current.set(index, () => node.removeEventListener("timeupdate", timeUpdated));
+        nodeEvents.current.set(index2, () => node.removeEventListener("timeupdate", timeUpdated));
       } else {
-        nodes.current.delete(index);
-        nodeEvents.current.get(index)?.();
-        nodeEvents.current.delete(index);
+        nodes.current.delete(index2);
+        nodeEvents.current.get(index2)?.();
+        nodeEvents.current.delete(index2);
       }
     }, [audios]);
-    const handleLoaded = useCallback2((index, state2) => {
-      if (state2) loaded.current.add(index);
-      else loaded.current.delete(index);
-      setLoadedAudio(index, state2);
+    const handleLoaded = useCallback2((index2, state2) => {
+      if (state2) loaded.current.add(index2);
+      else loaded.current.delete(index2);
+      setLoadedAudio(index2, state2);
     }, [setLoadedAudio]);
-    const handleStopped = useCallback2((index, ended) => {
+    const handleStopped = useCallback2((index2, ended) => {
       if (ended) {
-        const nextIndex = loaded.current.values().toArray().sort().find((x) => x > index);
+        const nextIndex = loaded.current.values().toArray().sort().find((x) => x > index2);
         setPlaying(nextIndex !== -1 ? nextIndex : void 0);
-      } else if (playing === index) {
+      } else if (playing === index2) {
         setPlaying(void 0);
       }
     }, [playing, setPlaying]);
@@ -3583,8 +4025,8 @@
           setPlaying(void 0);
         }
       }
-      for (const [index, node] of nodes.current) {
-        if (playing !== index && !node.paused) {
+      for (const [index2, node] of nodes.current) {
+        if (playing !== index2 && !node.paused) {
           node.pause();
         } else if (globalPlaying === node && node.paused) {
           globalPlaying = void 0;
@@ -3595,12 +4037,12 @@
       }
     }, [playing, audios]);
     return /* @__PURE__ */ __h("div", { style: { display: "none" }, "aria-hidden": "true" }, audios.map(
-      (audio, index) => audio && /* @__PURE__ */ __h(
+      (audio, index2) => audio && /* @__PURE__ */ __h(
         AudioItem,
         {
           key: audio.previewUrl,
           audio,
-          index,
+          index: index2,
           handleRef,
           handleLoaded,
           handleStopped
@@ -3733,17 +4175,17 @@
           "aria-disabled": !isLoaded,
           "data-playing": isPlaying
         },
-        /* @__PURE__ */ __h(Flex5, { alignItems: "center", justifyContent: "center", gap: 0, className: cl("song-entry-number") }, /* @__PURE__ */ __h(Text7, { size: baseSize, weight: "medium" }, number)),
-        /* @__PURE__ */ __h(Flex5, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Flex5, { alignItems: "center", gap: "6px" }, /* @__PURE__ */ __h(Text7, { size: subSize, weight: "semibold", className: cl("clamped"), title: entry.label }, entry.label), entry.explicit && /* @__PURE__ */ __h(ExplicitTag, null)), /* @__PURE__ */ __h(Text7, { size: subSize, weight: "normal", className: cl("clamped", "sub"), title: entry.sublabel }, entry.sublabel))
+        /* @__PURE__ */ __h(Flex5, { alignItems: "center", justifyContent: "center", gap: 0, className: cl("song-entry-number") }, /* @__PURE__ */ __h(Text6, { size: baseSize, weight: "medium" }, number)),
+        /* @__PURE__ */ __h(Flex5, { flexDirection: "column", justifyContent: "center", gap: 0 }, /* @__PURE__ */ __h(Flex5, { alignItems: "center", gap: "6px" }, /* @__PURE__ */ __h(Text6, { size: subSize, weight: "semibold", className: cl("clamped"), title: entry.label }, entry.label), entry.explicit && /* @__PURE__ */ __h(ExplicitTag, null)), /* @__PURE__ */ __h(Text6, { size: subSize, weight: "normal", className: cl("clamped", "sub"), title: entry.sublabel }, entry.sublabel))
       )
     );
   }
   function SongInfo({ owned, song, render, big }) {
     const [playing, setPlaying] = useState2(void 0);
     const [loaded, setLoaded] = useState2(/* @__PURE__ */ new Set());
-    const setLoadedAudio = useCallback2((index, state2) => {
-      if (state2) loaded.add(index);
-      else loaded.delete(index);
+    const setLoadedAudio = useCallback2((index2, state2) => {
+      if (state2) loaded.add(index2);
+      else loaded.delete(index2);
       setLoaded(new Set(loaded));
     }, [loaded]);
     const audios = useMemo2(() => render.form === "single" ? [render.single] : render.list, [render]);
@@ -3842,9 +4284,9 @@
         gap: 0,
         className: cl("clamped")
       },
-      /* @__PURE__ */ __h(Flex5, { alignItems: "center", gap: "6px" }, /* @__PURE__ */ __h(Text7, { size: baseSize, weight: "semibold", className: cl("clamped"), title: render.label }, render.label), render.explicit && /* @__PURE__ */ __h(ExplicitTag, null)),
+      /* @__PURE__ */ __h(Flex5, { alignItems: "center", gap: "6px" }, /* @__PURE__ */ __h(Text6, { size: baseSize, weight: "semibold", className: cl("clamped"), title: render.label }, render.label), render.explicit && /* @__PURE__ */ __h(ExplicitTag, null)),
       /* @__PURE__ */ __h(
-        Text7,
+        Text6,
         {
           size: baseSize,
           weight: "normal",
@@ -3862,7 +4304,7 @@
         className: cl("song-player"),
         "data-idle": playing === void 0 && !big
       },
-      duration && /* @__PURE__ */ __h(Text7, { size: subSize, weight: "medium", className: cl("mono", "sub") }, formatDurationMs(duration)),
+      duration && /* @__PURE__ */ __h(Text6, { size: subSize, weight: "medium", className: cl("mono", "sub") }, formatDurationMs(duration)),
       /* @__PURE__ */ __h("div", { className: cl("song-progress-container") }, /* @__PURE__ */ __h(
         ProgressCircle,
         {
@@ -3899,7 +4341,7 @@
       }
     ))))));
   }
-  function Song({ owned, song, index, big }) {
+  function Song({ owned, song, index: index2, big }) {
     const { failed, render } = useRender(song);
     if (failed) return null;
     return /* @__PURE__ */ __h(
@@ -3913,7 +4355,7 @@
           })
         ),
         style: {
-          ["--index"]: index.toString()
+          ["--index"]: index2.toString()
         }
       },
       render && /* @__PURE__ */ __h(SongInfo, { owned, song, render, big })
@@ -3926,7 +4368,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/CollapsedProfileSongs.tsx
   var CollapsedProfileSongs_default2 = stub("@components/Text");
-  var Text8 = stub("@components/Text.Text");
+  var Text7 = stub("@components/Text.Text");
 
   // bridge-stub:@song-spotlight/api/util::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/CollapsedProfileSongs.tsx
   var CollapsedProfileSongs_default3 = stub("@song-spotlight/api/util");
@@ -3973,7 +4415,7 @@
           });
         }
       },
-      /* @__PURE__ */ __h("div", { className: classes(OverlayClasses.overlay, ProfileCardContainerClasses.innerContainer, ProfileCardClasses.card) }, /* @__PURE__ */ __h(Text8, { size: isSideBar ? "sm" : "xs", weight: "medium" }, "Song Spotlight"), /* @__PURE__ */ __h("div", { className: ProfileCardContainerClasses.icons }, previews && data ? previews.map((song, i) => {
+      /* @__PURE__ */ __h("div", { className: classes(OverlayClasses.overlay, ProfileCardContainerClasses.innerContainer, ProfileCardClasses.card) }, /* @__PURE__ */ __h(Text7, { size: isSideBar ? "sm" : "xs", weight: "medium" }, "Song Spotlight"), /* @__PURE__ */ __h("div", { className: ProfileCardContainerClasses.icons }, previews && data ? previews.map((song, i) => {
         const render = renders.get(sid6(song));
         const showCount = i === 3 && data.length > 4;
         return /* @__PURE__ */ __h("div", { className: ProfileCardContainerClasses.icon, key: i }, render?.thumbnailUrl && /* @__PURE__ */ __h(
@@ -4030,7 +4472,7 @@
         ),
         key: "song-spotlight-profile-songs"
       },
-      /* @__PURE__ */ __h(Flex4, { justifyContent: "space-between" }, /* @__PURE__ */ __h(Text6, { size: "xs", weight: isSideBar ? "semibold" : "medium", className: cl("header") }, "Song Spotlight"), /* @__PURE__ */ __h(Tooltip, { text: "More" }, (props) => /* @__PURE__ */ __h(
+      /* @__PURE__ */ __h(Flex4, { justifyContent: "space-between" }, /* @__PURE__ */ __h(Text5, { size: "xs", weight: isSideBar ? "semibold" : "medium", className: cl("header") }, "Song Spotlight"), /* @__PURE__ */ __h(Tooltip, { text: "More" }, (props) => /* @__PURE__ */ __h(
         MoreHorizontalIcon,
         {
           ...props,
@@ -4073,14 +4515,14 @@
         {
           onClick: () => setClamped(false)
         },
-        /* @__PURE__ */ __h(Text6, { size: "sm", weight: "medium", className: cl("sub"), style: { textAlign: "center" } }, "Show ", data.length - profileSongsLimit, " more")
+        /* @__PURE__ */ __h(Text5, { size: "sm", weight: "medium", className: cl("sub"), style: { textAlign: "center" } }, "Show ", data.length - profileSongsLimit, " more")
       )
     );
   }
 
   // bridge-stub:@components/Button::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/WidgetSongs.tsx
   var WidgetSongs_default = stub("@components/Button");
-  var Button3 = stub("@components/Button.Button");
+  var Button2 = stub("@components/Button.Button");
 
   // bridge-stub:@components/Flex::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/WidgetSongs.tsx
   var WidgetSongs_default2 = stub("@components/Flex");
@@ -4088,7 +4530,7 @@
 
   // bridge-stub:@components/Text::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/WidgetSongs.tsx
   var WidgetSongs_default3 = stub("@components/Text");
-  var Text9 = stub("@components/Text.Text");
+  var Text8 = stub("@components/Text.Text");
 
   // bridge-stub:@song-spotlight/api/util::Equicord/src/equicordplugins/songSpotlight.desktop/ui/songs/WidgetSongs.tsx
   var WidgetSongs_default4 = stub("@song-spotlight/api/util");
@@ -4109,12 +4551,12 @@
     const owned = UserStore.getCurrentUser().id === user.id;
     let full;
     if (failed) {
-      full = /* @__PURE__ */ __h(Text9, { size: "md", weight: "semibold", className: cl("errored") }, "Uh oh! Song Spotlight failed to load. You can check the console for more details.");
+      full = /* @__PURE__ */ __h(Text8, { size: "md", weight: "semibold", className: cl("errored") }, "Uh oh! Song Spotlight failed to load. You can check the console for more details.");
     } else if (isAuthorized() && !data) {
       full = /* @__PURE__ */ __h(Spinner, { type: Spinner.Type.SPINNING_CIRCLE });
     } else if (!data?.[0]) {
-      full = /* @__PURE__ */ __h(__Frag, null, /* @__PURE__ */ __h(Text9, { size: "lg", weight: "semibold" }, "Looks like there's nothing here!"), /* @__PURE__ */ __h(Text9, { size: "md", weight: "normal" }, owned ? "Well? What are you waiting for? Go add some songs to your Song Spotlight!" : `Tell ${user.globalName || user.username} to add some songs to their Song Spotlight!`), owned && /* @__PURE__ */ __h(
-        Button3,
+      full = /* @__PURE__ */ __h(__Frag, null, /* @__PURE__ */ __h(Text8, { size: "lg", weight: "semibold" }, "Looks like there's nothing here!"), /* @__PURE__ */ __h(Text8, { size: "md", weight: "normal" }, owned ? "Well? What are you waiting for? Go add some songs to your Song Spotlight!" : `Tell ${user.globalName || user.username} to add some songs to their Song Spotlight!`), owned && /* @__PURE__ */ __h(
+        Button2,
         {
           variant: "secondary",
           style: { marginTop: "14px", flexShrink: 1 },
@@ -4186,5 +4628,5 @@
   });
 
   // bridge-entry:entry
-  startPlugin(songSpotlight_default2);
+  startPlugin(songSpotlight_default2, "".split(" "));
 })();

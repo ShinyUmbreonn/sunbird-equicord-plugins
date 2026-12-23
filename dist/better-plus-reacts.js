@@ -1,5 +1,5 @@
 // @description Type +:emoji: to react to the last message, ++:emoji: to react to the one before it, +++:emoji: to the one before that, and so on (port of Equicord's BetterPlusReacts)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 // @permissions messages discord
 
@@ -23,6 +23,7 @@ phoenix.messages.onSend((text, ctx) => {
   const depth = pluses.length;
   const channel = ctx.channelId;
 
+  // An error here has nowhere else to go, so it is told to the user.
   (async () => {
     const list = await phoenix.discord.get(`/channels/${channel}/messages?limit=${depth}`);
     const msgs = list.ok ? list.json() : [];
@@ -30,6 +31,6 @@ phoenix.messages.onSend((text, ctx) => {
     if (!target) return ctx.reply("Couldn't find that message to react to.");
     const res = await phoenix.discord.put(`/channels/${channel}/messages/${target.id}/reactions/${emoji}/@me`);
     if (!res.ok) ctx.reply(`Reaction failed (HTTP ${res.status}).`);
-  })();
+  })().catch((e) => ctx.reply(`Reaction failed: ${e?.message ?? e}`));
   return false;
 });

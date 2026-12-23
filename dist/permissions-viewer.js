@@ -1,7 +1,8 @@
 // @description Adds "Permissions" to a person's menu in a server, listing what they can do and which role grants it (port of Equicord's PermissionsViewer)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 // @permissions discord
+// @platform desktop
 
 const BITS = {
   CREATE_INSTANT_INVITE: 0, KICK_MEMBERS: 1, BAN_MEMBERS: 2, ADMINISTRATOR: 3, MANAGE_CHANNELS: 4, MANAGE_GUILD: 5, ADD_REACTIONS: 6,
@@ -22,8 +23,7 @@ async function json(path) {
   return res.json();
 }
 
-async function show(ctx) {
-  const { guildId, userId } = ctx;
+async function show(guildId, userId) {
   try {
     const [roles, guild, profile] = await Promise.all([
       json(`/guilds/${guildId}/roles`),
@@ -31,30 +31,27 @@ async function show(ctx) {
       json(`/users/${userId}/profile?with_mutual_guilds=false&guild_id=${guildId}`),
     ]);
     const mine = new Set(profile.guild_member?.roles ?? []);
-    const granted = roles
-      .filter((r) => r.id === guildId || mine.has(r.id))
-      .sort((a, b) => b.position - a.position);
-    const isOwner = guild.owner_id === userId;
-    const who = profile.user?.global_name || profile.user?.username || userId;
-    const lines = [];
-    const admin = granted.find((r) => has(BigInt(r.permissions), BITS.ADMINISTRATOR));
-    if (isOwner) lines.push("Server owner: every permission.");
-    else if (admin) lines.push(`Administrator (from ${admin.name}): every permission.`);
-    else {
-      for (const [key, bit] of Object.entries(BITS)) {
-        const from = granted.find((r) => has(BigInt(r.permissions), bit));
-        if (from) lines.push(`${pretty(key)}: ${from.name}`);
-      }
-    }
-    await phoenix.ui.showSheet({ title: `${who} in ${guild.name}`, text: lines.join("\n") || "No permissions." });
+    const granted = roles.filter((r) => r.id === guildId || mine.has(r.id)).sort((a, b) => b.position - a.position);
+    const holds = (bit) => granted.filter((r) => has(BigInt(r.permissions), bit)).map((r) => r.name);
+    const admin = holds(BITS.ADMINISTRATOR);
+    const lines = Object.entries(BITS).map(([key, bit]) => [pretty(key), holds(bit)]).filter((x) => x[1].length).map(([k, from]) => `${k}: ${from.join(", ")}`);
+    phoenix.ui.openPage({ title: `${profile.user?.global_name || profile.user?.username || userId} in ${guild.name}`, sections: [
+      ...(guild.owner_id === userId ? [{ type: "notice", title: "Server owner", text: "Has every permission, whatever the roles say." }] : admin.length ? [{ type: "notice", title: "Administrator", text: `Has every permission, from ${admin.join(", ")}.` }] : []),
+      { type: "text", title: "Roles", text: granted.map((r) => r.name).join(", ") },
+      { type: "text", title: "Permissions and the roles they come from", text: lines.join("\n") || "None." },
+      { type: "text", text: "Channels can add or take away permissions on top of these." },
+      { type: "buttons", buttons: [{ label: "Copy", onPress: () => { phoenix.ui.copy(lines.join("\n")); phoenix.ui.toast("Copied"); } }] },
+    ] });
   } catch (e) {
-    phoenix.ui.toast?.(`Permissions: ${e?.message ?? e}`);
+    phoenix.ui.toast(`Permissions: ${e?.message ?? e}`);
   }
 }
 
+// A person's menu says who it is on, but not in which server: that is the open one.
+const guildOf = (ctx) => ctx.guildId ?? phoenix.here?.()?.guildId;
 phoenix.ui.addMenuAction?.({
   target: "user",
   label: "Permissions",
-  visible: (ctx) => !!ctx.guildId && !!(ctx.userId ?? ctx.id),
-  onPress: (ctx) => show({ guildId: ctx.guildId, userId: ctx.userId ?? ctx.id }),
+  visible: (ctx) => !!guildOf(ctx) && !!(ctx.userId ?? ctx.id),
+  onPress: (ctx) => show(guildOf(ctx), ctx.userId ?? ctx.id),
 });

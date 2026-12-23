@@ -1,5 +1,5 @@
 // @description Embeds TIDAL songs to make them playable in Discord. (Equicord TidalEmbeds, some features missing)
-// @version 1.0.0
+// @version 1.1.0
 // @author Equicord (bridged)
 // @permissions gateway discord messages http
 
@@ -83,6 +83,30 @@
   }
   function textOf(node) {
     return expand(node).map((n) => isElement(n) ? textOf(n.props.children) : typeof n === "string" || typeof n === "number" ? String(n) : "").join("");
+  }
+  var attr = (k) => k === "className" ? "class" : /^(viewBox|preserveAspectRatio|gradientUnits|gradientTransform|patternUnits|clipPathUnits|maskUnits)$/.test(k) ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  var markup = (n) => {
+    if (!isElement(n)) return typeof n === "string" ? n.replace(/[<>&]/g, "") : "";
+    if (typeof n.type !== "string") return n.props.children.map(markup).join("");
+    const props = Object.entries(n.props).filter(([k, v]) => k !== "children" && k !== "style" && ["string", "number"].includes(typeof v)).map(([k, v]) => ` ${attr(k)}="${String(v).replace(/"/g, "&quot;")}"`).join("");
+    return `<${n.type}${props}>${n.props.children.map(markup).join("")}</${n.type}>`;
+  };
+  function svgOf(node) {
+    const find = (nodes) => {
+      for (const n of nodes) {
+        if (!isElement(n)) continue;
+        if (n.type === "svg") return n;
+        const inner = find(n.props.children);
+        if (inner) return inner;
+      }
+      return null;
+    };
+    try {
+      const svg = find(expand(node));
+      return svg ? markup(svg) : "";
+    } catch {
+      return "";
+    }
   }
   var react_default = { createElement, Fragment, Children, cloneElement, isValidElement, createContext, memo, forwardRef, lazy, Component, PureComponent, StrictMode, Suspense, ...hooks };
 
@@ -495,79 +519,6 @@
     }),
     subtle: stub("crypto.subtle")
   };
-  var group = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  var callable = (C) => new Proxy(C, { apply: (t, _, a) => new t(...a) });
-  var IntlPoly = {
-    DateTimeFormat: class {
-      constructor(l, o) {
-        this.o = o ?? {};
-      }
-      format(d) {
-        return new Date(d ?? Date.now()).toLocaleString();
-      }
-      formatToParts(d) {
-        return [{ type: "literal", value: this.format(d) }];
-      }
-      resolvedOptions() {
-        return { locale: "en-US", timeZone: "UTC", ...this.o };
-      }
-    },
-    NumberFormat: class {
-      constructor(l, o) {
-        this.o = o ?? {};
-      }
-      format(n) {
-        const d = this.o.maximumFractionDigits ?? (Number.isInteger(n) ? 0 : 3);
-        const s = Number(n).toFixed(d).replace(/\.?0+$/, "");
-        const [i, f] = s.split(".");
-        return group(i) + (f ? `.${f}` : "");
-      }
-      formatToParts(n) {
-        return [{ type: "integer", value: this.format(n) }];
-      }
-      resolvedOptions() {
-        return { locale: "en-US" };
-      }
-    },
-    RelativeTimeFormat: class {
-      format(v, unit) {
-        const u = String(unit).replace(/s$/, "");
-        const a = Math.abs(v);
-        const t = `${a} ${u}${a === 1 ? "" : "s"}`;
-        return v < 0 ? `${t} ago` : `in ${t}`;
-      }
-    },
-    PluralRules: class {
-      select(n) {
-        return n === 1 ? "one" : "other";
-      }
-    },
-    ListFormat: class {
-      format(l) {
-        const a = [...l];
-        return a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`;
-      }
-    },
-    Collator: class {
-      compare(a, b) {
-        return String(a).localeCompare(String(b));
-      }
-    },
-    Segmenter: class {
-      segment(s) {
-        return Array.from(String(s), (c, i) => ({ segment: c, index: i }));
-      }
-    },
-    DisplayNames: class {
-      of(x) {
-        return x;
-      }
-    },
-    getCanonicalLocales: (l) => [].concat(l ?? []),
-    supportedValuesOf: () => []
-  };
-  for (const k of Object.keys(IntlPoly)) if (/^[A-Z]/.test(k)) IntlPoly[k] = callable(IntlPoly[k]);
-  var Intl = globalThis.Intl ?? IntlPoly;
 
   // shims/utils-constants.js
   var dev = (name) => ({ name, id: 0n });
@@ -575,40 +526,282 @@
   var EquicordDevs = Devs;
   var utils_constants_default = stub("constants");
 
-  // runtime/core.js
+  // runtime/state.js
   var P2 = phoenix;
-  var OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
+  var quiet = (fn) => {
+    try {
+      return fn();
+    } catch {
+      return void 0;
+    }
+  };
+  var parse = (t) => quiet(() => JSON.parse(t)) ?? null;
+  var list = (v) => typeof v === "string" ? parse(v) ?? [] : v ?? [];
+  var dry = false;
+  var lastChannel = null;
+  var here = () => dry ? { channelId: "1", guildId: "1", userId: null } : quiet(() => P2.here?.()) ?? null;
+  var setDry = (on2) => {
+    dry = on2;
+  };
   var state = {
     me: null,
-    channelId: null,
+    get channelId() {
+      return here()?.channelId ?? lastChannel;
+    },
+    set channelId(id) {
+      lastChannel = id;
+    },
+    get guildId() {
+      const h = here();
+      return h ? h.guildId ?? null : state.channels.get(lastChannel)?.guild_id ?? null;
+    },
     users: /* @__PURE__ */ new Map(),
     channels: /* @__PURE__ */ new Map(),
     guilds: /* @__PURE__ */ new Map(),
     members: /* @__PURE__ */ new Map(),
     // `${guildId}:${userId}`
     messages: /* @__PURE__ */ new Map(),
-    // channelId -> Message[] (oldest first)
+    // channelId -> raw messages, oldest first
     voice: /* @__PURE__ */ new Map(),
     // userId -> voice state
     relationships: /* @__PURE__ */ new Map(),
-    // userId -> { type, nickname }
+    // userId -> { type, nickname, since }
+    presences: /* @__PURE__ */ new Map(),
+    // userId -> presence
     settings: null,
-    // the running plugin's settings object
     pluginName: ""
   };
+  var noteChannel = (id) => {
+    if (id && !dry) lastChannel = id;
+  };
+  function vcUser(u) {
+    if (!u) return u;
+    return { ...u, globalName: u.global_name ?? null, publicFlags: u.public_flags ?? 0, avatarDecorationData: u.avatar_decoration_data ?? null, bot: !!u.bot, system: !!u.system, tag: u.discriminator && u.discriminator !== "0" ? `${u.username}#${u.discriminator}` : u.username, createdAt: quiet(() => new Date(Number((BigInt(u.id) >> 22n) + 1420070400000n))), isNonUserBot: () => !!u.system, toString() {
+      return u.username;
+    } };
+  }
+  function vcGuild(g2) {
+    if (!g2 || "ownerId" in g2) return g2;
+    const out = { ...g2, ownerId: g2.owner_id, vanityURLCode: g2.vanity_url_code ?? null, premiumTier: g2.premium_tier ?? 0, premiumSubscriberCount: g2.premium_subscription_count ?? 0, features: new Set(g2.features ?? []), joinedAt: g2.joined_at_ms ? new Date(g2.joined_at_ms) : g2.joined_at ? new Date(g2.joined_at) : void 0, toString() {
+      return g2.name;
+    } };
+    let roles = g2.roles ?? null, byId = null;
+    Object.defineProperty(out, "roleList", { get: () => roles = list(roles) });
+    Object.defineProperty(out, "roles", { enumerable: true, get: () => byId ?? (byId = Object.fromEntries(out.roleList.map((r) => [r.id, { ...r, colorString: r.color ? `#${r.color.toString(16).padStart(6, "0")}` : void 0, guildId: g2.id }]))) });
+    return out;
+  }
+  var setMe = (u) => {
+    if (u?.id) {
+      state.me = vcUser(u);
+      state.users.set(u.id, state.me);
+    }
+  };
+  var setUser = (u) => {
+    if (u?.id) state.users.set(u.id, vcUser(u));
+  };
+  var setChannel = (c, guild) => {
+    if (c?.id) state.channels.set(c.id, { ...state.channels.get(c.id) ?? {}, ...c, guild_id: c.guild_id ?? guild ?? state.channels.get(c.id)?.guild_id ?? null });
+  };
+  var setMember = (guild, m) => {
+    const id = m?.user_id ?? m?.user?.id;
+    if (guild && id) state.members.set(`${guild}:${id}`, { ...state.members.get(`${guild}:${id}`) ?? {}, ...m, user_id: id, guildId: guild });
+  };
+  var setVoice = (v) => {
+    if (v?.user_id) v.channel_id ? state.voice.set(v.user_id, v) : state.voice.delete(v.user_id);
+  };
+  var setPresence = (p) => {
+    const id = p?.user?.id ?? p?.user_id;
+    if (id) state.presences.set(id, { ...p, userId: id });
+  };
+  var setRelationship = (r) => {
+    const id = r?.user_id ?? r?.id;
+    if (id) state.relationships.set(id, { type: r.type, nickname: r.nickname ?? null, since: r.since, ignored: !!r.user_ignored });
+  };
+  var on = (name, fn) => {
+    const sig = P2.gateway?.[name];
+    if (sig) P2.on(sig, (p) => {
+      try {
+        fn(p ?? {});
+      } catch {
+      }
+    });
+  };
+  var sql = async (query, ...args) => {
+    try {
+      return P2.stores?.sql ? await P2.stores.sql(query, ...args) : null;
+    } catch (e) {
+      P2.log.debug(`[bridge] cache: ${e?.message ?? e}`);
+      return null;
+    }
+  };
+  var J = "CAST(v AS TEXT)";
+  var pick = (...keys) => keys.map((k) => `json_extract(${J}, '$.${k}') AS ${k}`).join(", ");
+  var authors = (m) => {
+    setUser(m.author);
+    for (const u of m.mentions ?? []) setUser(u);
+    if (m.guild_id && m.member && m.author) setMember(m.guild_id, { ...m.member, user_id: m.author.id });
+  };
+  var LOAD = {
+    users() {
+      on("messageCreate", authors);
+      on("userUpdate", setMe);
+      on("presenceUpdate", (p) => {
+        if (p.user?.username) setUser({ ...state.users.get(p.user.id) ?? {}, ...p.user });
+      });
+    },
+    members() {
+      on("messageCreate", authors);
+      on("guildMemberUpdate", (m) => setMember(m.guild_id, m));
+      on("guildMemberAdd", (m) => setMember(m.guild_id, m));
+      on("guildMemberRemove", (m) => state.members.delete(`${m.guild_id}:${m.user?.id}`));
+      want("guilds");
+    },
+    async channels() {
+      on("guildCreate", (g2) => {
+        for (const c of g2.channels ?? []) setChannel(c, g2.id);
+      });
+      for (const e of ["channelCreate", "channelUpdate", "threadCreate", "threadUpdate"]) on(e, (c) => setChannel(c));
+      for (const e of ["channelDelete", "threadDelete"]) on(e, (c) => state.channels.delete(c.id));
+      const rows = await sql(`SELECT ${pick("id", "guild_id", "type", "name", "parent_id", "position", "user_limit", "nsfw", "last_message_id", "recipient_ids", "icon", "owner_id")} FROM channels`);
+      for (const c of rows ?? []) if (!state.channels.get(c.id)?.name) setChannel({ ...c, recipient_ids: list(c.recipient_ids) });
+    },
+    async guilds() {
+      const set = (g2) => {
+        if (g2?.id) state.guilds.set(g2.id, vcGuild({ ...g2.properties ?? {}, ...g2 }));
+      };
+      on("guildCreate", set);
+      on("guildUpdate", (g2) => set({ ...g2, roles: g2.roles ?? state.guilds.get(g2.id)?.roleList }));
+      on("guildDelete", (g2) => {
+        if (!g2.unavailable) state.guilds.delete(g2.id);
+      });
+      const rows = await sql(`SELECT k AS id, json_extract(${J}, '$.properties') AS properties, json_extract(${J}, '$.roles') AS roles, json_extract(${J}, '$.member_count') AS member_count, json_extract(${J}, '$.joined_at_ms') AS joined_at_ms FROM guilds`);
+      for (const g2 of rows ?? []) if (!state.guilds.has(g2.id)) set({ ...g2, properties: void 0, ...parse(g2.properties) ?? {}, id: g2.id, roles: g2.roles });
+    },
+    async relationships() {
+      for (const e of ["relationshipAdd", "relationshipUpdate"]) on(e, (r2) => {
+        setRelationship({ ...state.relationships.get(r2.id) ?? {}, ...r2 });
+        setUser(r2.user);
+      });
+      on("relationshipRemove", (r2) => state.relationships.delete(r2.user_id ?? r2.id));
+      const rows = await sql(`SELECT k AS id, ${pick("type", "nickname", "since", "user_ignored")} FROM relationships`);
+      if (rows) return rows.forEach(setRelationship);
+      const r = await P2.discord?.get?.("/users/@me/relationships");
+      if (r?.ok) for (const x of r.json()) {
+        setRelationship(x);
+        setUser(x.user);
+      }
+    },
+    messages() {
+      want("users");
+      const add = (m) => {
+        if (!m.channel_id) return;
+        const all = state.messages.get(m.channel_id) ?? [], i = all.findIndex((x) => x.id === m.id);
+        if (i >= 0) all[i] = { ...all[i], ...m };
+        else {
+          all.push(m);
+          if (all.length > 200) all.shift();
+        }
+        state.messages.set(m.channel_id, all);
+      };
+      on("messageCreate", add);
+      on("messageUpdate", add);
+      on("messageDelete", (d) => {
+        const l = state.messages.get(d.channel_id);
+        if (l) state.messages.set(d.channel_id, l.filter((m) => m.id !== d.id));
+      });
+    },
+    voice() {
+      on("voiceStateUpdate", setVoice);
+      on("voiceStateUpdateBatch", (b) => {
+        for (const v of b.updated_voice_states ?? []) setVoice({ guild_id: b.guild_id, ...v });
+      });
+      on("guildCreate", (g2) => {
+        for (const v of g2.voice_states ?? []) setVoice({ ...v, guild_id: g2.id });
+      });
+    },
+    presences() {
+      on("presenceUpdate", setPresence);
+      on("readySupplemental", (r) => {
+        for (const p of r.merged_presences?.friends ?? []) setPresence(p);
+      });
+    }
+  };
+  var wanted = /* @__PURE__ */ new Set();
+  function want(kind) {
+    if (wanted.has(kind) || !LOAD[kind]) return;
+    wanted.add(kind);
+    try {
+      LOAD[kind]()?.catch?.(() => {
+      });
+    } catch {
+    }
+  }
+  var batch = (load) => {
+    let ids = /* @__PURE__ */ new Set();
+    const asked = /* @__PURE__ */ new Set();
+    return (id) => {
+      if (dry || !id || asked.has(id)) return;
+      asked.add(id);
+      ids.add(id);
+      if (ids.size > 1) return;
+      Promise.resolve().then(() => {
+        const now = [...ids];
+        ids = /* @__PURE__ */ new Set();
+        for (let i = 0; i < now.length; i += 200) load(now.slice(i, i + 200));
+      });
+    };
+  };
+  var marks = (a) => a.map(() => "?").join(",");
+  var askUser = batch(async (ids) => {
+    for (const r of await sql(`SELECT ${J} AS v FROM users WHERE k IN (${marks(ids)})`, ...ids) ?? []) {
+      const u = parse(r.v);
+      if (u && !state.users.has(u.id)) setUser(u);
+    }
+  });
+  var askMember = batch(async (keys) => {
+    for (const r of await sql(`SELECT k, ${J} AS v FROM members WHERE k IN (${marks(keys)})`, ...keys) ?? []) if (!state.members.has(r.k)) setMember(r.k.split(":")[0], parse(r.v));
+  });
+  var userOf = (id) => {
+    want("users");
+    if (!id) return void 0;
+    const u = state.users.get(id);
+    if (!u) askUser(String(id));
+    return u;
+  };
+  var askGuildMembers = batch(async ([...guilds]) => {
+    for (const g2 of guilds) for (const r of await sql(`SELECT ${J} AS v FROM members WHERE k LIKE ?`, `${g2}:%`) ?? []) setMember(g2, parse(r.v));
+  });
+  function observe(needs = []) {
+    const refresh = () => P2.discord?.me?.()?.then(setMe).catch(() => {
+    });
+    refresh();
+    on("ready", (r) => setMe(r.user));
+    for (const k of needs) want(k);
+    quiet(() => P2.onAccountSwitch?.(() => {
+      state.me = null;
+      lastChannel = null;
+      for (const m of [state.relationships, state.members]) m.clear();
+      refresh();
+      if (wanted.delete("relationships")) want("relationships");
+    }));
+  }
+
+  // runtime/core.js
+  var P3 = phoenix;
+  var OptionType = { STRING: 0, NUMBER: 1, BIGINT: 2, BOOLEAN: 3, SELECT: 4, SLIDER: 5, COMPONENT: 6, CUSTOM: 7 };
   var report = { name: "", patches: 0, commands: [], flux: [], interceptors: 0, sendListeners: 0, editListeners: 0, menus: [], rendered: [], settings: [], skipped: [], errors: [], started: false };
   var skip = (what) => {
     if (!report.skipped.includes(what)) report.skipped.push(what);
   };
   var warn = (msg) => {
     try {
-      P2.log.warn(`[bridge] ${msg}`);
+      P3.log.warn(`[bridge] ${msg}`);
     } catch {
     }
   };
   var cleanups = [];
   var onCleanup = (fn) => cleanups.push(fn);
-  P2.onUnload(() => {
+  P3.onUnload(() => {
     for (const fn of cleanups.splice(0).reverse()) {
       try {
         fn();
@@ -616,87 +809,43 @@
       }
     }
   });
-  function vcUser(u) {
-    if (!u) return u;
-    return { ...u, globalName: u.global_name ?? null, publicFlags: u.public_flags ?? 0, avatarDecorationData: u.avatar_decoration_data ?? null, bot: !!u.bot, system: !!u.system, tag: u.discriminator && u.discriminator !== "0" ? `${u.username}#${u.discriminator}` : u.username, toString() {
-      return u.username;
-    } };
-  }
   function vcMessage(m) {
     if (!m) return m;
     return { ...m, channelId: m.channel_id, guildId: m.guild_id, messageReference: m.message_reference, referencedMessage: m.referenced_message, editedTimestamp: m.edited_timestamp, mentionEveryone: m.mention_everyone, mentionRoles: m.mention_roles, stickerItems: m.sticker_items, author: vcUser(m.author), isEdited: () => !!m.edited_timestamp };
   }
   function channelObj(id) {
+    want("channels");
     const c = state.channels.get(id) ?? {};
-    const guild_id = c.guild_id ?? null;
+    const guild_id = c.guild_id ?? (id === state.channelId ? state.guildId : null);
     const type = c.type ?? (guild_id ? 0 : 1);
-    return { id, guild_id, guildId: guild_id, type, name: c.name, isDM: () => type === 1, isGroupDM: () => type === 3, isThread: () => type >= 10 && type <= 12, isVoice: () => type === 2 || type === 13, isPrivate: () => type === 1 || type === 3, isCategory: () => type === 4, toString: () => `<#${id}>` };
+    return { ...c, id, guild_id, guildId: guild_id, type, name: c.name ?? "", parentId: c.parent_id ?? null, userLimit: c.user_limit ?? 0, lastMessageId: c.last_message_id ?? null, recipients: c.recipient_ids ?? [], ownerId: c.owner_id, getGuildId: () => guild_id, getRecipientId: () => c.recipient_ids?.[0], isGuildStageVoice: () => type === 13, isGuildVoice: () => type === 2, isThread: () => type >= 10 && type <= 12, isMultiUserDM: () => type === 3, isDM: () => type === 1, isGroupDM: () => type === 3, isThread: () => type >= 10 && type <= 12, isVoice: () => type === 2 || type === 13, isPrivate: () => type === 1 || type === 3, isCategory: () => type === 4, toString: () => `<#${id}>` };
   }
-  var noteChannel = (id) => {
-    if (id) state.channelId = id;
+  var quietCopy = (v) => {
+    try {
+      return JSON.parse(JSON.stringify(v));
+    } catch {
+      return v;
+    }
   };
-  function setMe(u) {
-    if (u?.id) {
-      state.me = vcUser(u);
-      state.users.set(u.id, state.me);
-    }
-  }
-  function cacheMessage(m) {
-    if (!m?.channel_id) return;
-    if (m.author) state.users.set(m.author.id, vcUser(m.author));
-    for (const u of m.mentions ?? []) if (u?.id) state.users.set(u.id, vcUser(u));
-    const prev = state.channels.get(m.channel_id) ?? {};
-    state.channels.set(m.channel_id, { ...prev, id: m.channel_id, guild_id: m.guild_id ?? prev.guild_id, type: m.channel_type ?? prev.type });
-    if (m.guild_id && m.member && m.author) state.members.set(`${m.guild_id}:${m.author.id}`, { ...m.member, userId: m.author.id, guildId: m.guild_id });
-    const list = state.messages.get(m.channel_id) ?? [];
-    const i = list.findIndex((x) => x.id === m.id);
-    if (i >= 0) list[i] = { ...list[i], ...m };
-    else {
-      list.push(m);
-      if (list.length > 200) list.shift();
-    }
-    state.messages.set(m.channel_id, list);
-  }
-  function observe() {
-    P2.discord?.me?.().then(setMe).catch(() => {
-    });
-    P2.discord?.get?.("/users/@me/relationships").then((r) => {
-      if (r.ok) for (const x of r.json()) state.relationships.set(x.id, { type: x.type, nickname: x.nickname ?? null });
-    }).catch(() => {
-    });
-    const g2 = P2.gateway;
-    if (!g2) return;
-    const on = (n, fn) => {
-      if (g2[n]) P2.on(g2[n], (p) => {
-        try {
-          fn(p);
-        } catch {
-        }
-      });
-    };
-    on("ready", (r) => setMe(r?.user));
-    on("userUpdate", setMe);
-    on("messageCreate", cacheMessage);
-    on("messageUpdate", cacheMessage);
-    on("messageDelete", (d) => {
-      const l = state.messages.get(d.channel_id);
-      if (l) state.messages.set(d.channel_id, l.filter((m) => m.id !== d.id));
-    });
-    on("guildCreate", (gd) => {
-      state.guilds.set(gd.id, gd);
-      for (const c of gd.channels ?? []) state.channels.set(c.id, { ...c, guild_id: gd.id });
-    });
-    on("voiceStateUpdate", (v) => {
-      if (!v?.user_id) return;
-      v.channel_id ? state.voice.set(v.user_id, v) : state.voice.delete(v.user_id);
-    });
-  }
   function definePluginSettings(def, _checks) {
     const schema = {};
     const meta = {};
     const memory = {};
-    const saved = P2.storage.get("bridge.settings") ?? {};
-    const persist = () => P2.storage.set("bridge.settings", { ...saved });
+    const saved = P3.storage.get("bridge.settings") ?? {};
+    const persist = () => P3.storage.set("bridge.settings", { ...saved });
+    const watch = (v, touched) => v && typeof v === "object" && [Object.prototype, Array.prototype].includes(Object.getPrototypeOf(v)) ? new Proxy(v, {
+      get: (t, k) => typeof k === "symbol" ? t[k] : watch(t[k], touched),
+      set: (t, k, x) => {
+        t[k] = x;
+        touched();
+        return true;
+      },
+      deleteProperty: (t, k) => {
+        delete t[k];
+        touched();
+        return true;
+      }
+    }) : v;
     for (const [key, opt] of Object.entries(def ?? {})) {
       const title = String(opt.description ?? opt.label ?? key).slice(0, 120);
       const common = { title };
@@ -708,11 +857,20 @@
       let m;
       switch (opt.type) {
         case OptionType.STRING:
-          schema[key] = { ...common, type: "text", default: opt.default ?? "", onChange: changed };
+          schema[key] = { ...common, type: "text", default: String(opt.default ?? ""), ...opt.multiline || String(opt.default ?? "").includes("\n") ? { multiline: true } : {}, onChange: changed };
           m = { fromSunbird: (v) => v };
           break;
+        case OptionType.SLIDER: {
+          const marks2 = (opt.markers ?? []).map(Number).filter(Number.isFinite), min = Math.min(...marks2), max = Math.max(...marks2);
+          if (marks2.length > 1 && min < max) {
+            schema[key] = { ...common, type: "slider", min, max, default: Math.min(Math.max(Number(opt.default ?? min), min), max), onChange: changed };
+            const near = (v) => opt.stickToMarkers === false ? v : marks2.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+            m = { fromSunbird: (v) => near(Number(v)), toSunbird: (v) => Math.min(Math.max(Number(v), min), max), assign: true };
+            break;
+          }
+        }
+        // falls through: no usable range, so a plain number
         case OptionType.NUMBER:
-        case OptionType.SLIDER:
           schema[key] = { ...common, type: "number", default: Number(opt.default ?? 0), onChange: changed };
           m = { fromSunbird: (v) => v };
           break;
@@ -746,19 +904,23 @@
           m = null;
       }
       if (m) meta[key] = m;
-      else memory[key] = opt.default;
+      else memory[key] = saved[key] ?? (opt.default && typeof opt.default === "object" ? quietCopy(opt.default) : opt.default);
       report.settings.push(key);
     }
     let live2 = {};
     try {
-      live2 = P2.settings.define(schema);
+      live2 = P3.settings.define(schema);
     } catch (e) {
       warn(`settings: ${e.message}`);
     }
     const read = (key) => {
+      if (key in memory) return watch(memory[key], () => {
+        saved[key] = memory[key];
+        persist();
+      });
       if (key in saved) return saved[key];
       if (key in meta) return meta[key].fromSunbird(live2[key]);
-      return memory[key];
+      return void 0;
     };
     const write = (key, value) => {
       const m = meta[key];
@@ -770,7 +932,7 @@
           saved[key] = value;
         }
       } else if (m) saved[key] = typeof value === "bigint" ? value.toString() : value;
-      else memory[key] = value;
+      else saved[key] = memory[key] = value;
       persist();
       def[key]?.onChange?.(value);
     };
@@ -790,54 +952,69 @@
     return settings;
   }
   var TYPE_NAME = { 3: "text", 4: "integer", 5: "boolean", 6: "user", 7: "channel", 8: "role", 9: "mentionable", 10: "number", 11: "attachment" };
-  function buildOpts(defOptions = [], args, sctx) {
-    const values = {};
-    const given = sctx?.options && Object.keys(sctx.options).length ? sctx.options : null;
-    if (given) Object.assign(values, given);
-    else if (defOptions.length) {
+  function buildOpts(defs = [], args, sctx) {
+    let values = sctx?.options;
+    if (!values) {
+      values = {};
       let rest = (args ?? "").trim();
-      defOptions.forEach((o, i) => {
+      defs.forEach((o, i) => {
         if (!rest) return;
-        if (i === defOptions.length - 1) {
-          values[o.name] = rest;
-          return;
-        }
-        const m = /^(\S+)\s*([\s\S]*)$/.exec(rest);
-        values[o.name] = m[1];
+        const m = i === defs.length - 1 ? [0, rest, ""] : /^(\S+)\s*([\s\S]*)$/.exec(rest);
+        values[safeName(o.name)] = m[1];
         rest = m[2];
       });
     }
-    return defOptions.filter((o) => o.name in values).map((o) => {
-      let value = values[o.name];
+    return defs.filter((o) => values[safeName(o.name)] !== void 0).map((o) => {
+      let value = values[safeName(o.name)];
       if (o.type === 4 || o.type === 10) value = Number(value);
       else if (o.type === 5 && typeof value === "string") value = /^(true|yes|on|1)$/i.test(value);
       return { name: o.name, type: o.type, value, focused: false };
     });
   }
   var safeName = (n) => String(n).toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "command";
+  var said = (x, fallback) => String(x || fallback).slice(0, 100);
+  var isSub = (o) => o.type === 1 || o.type === 2;
+  var optionsOf = (defs = []) => defs.filter((o) => !isSub(o)).sort((a, b) => !!b.required - !!a.required).slice(0, 25).map((o) => {
+    const type = TYPE_NAME[o.type] ?? "text", choices = (o.choices ?? []).slice(0, 25).map((c) => ({ name: said(c.name ?? c.label, c.value), value: type === "text" ? String(c.value) : Number(c.value) }));
+    return { name: safeName(o.name), description: said(o.description, o.name), type, required: !!o.required, ...choices.length && ["text", "integer", "number"].includes(type) ? { choices } : {} };
+  });
+  var subsOf = (defs) => defs.filter(isSub).slice(0, 25).map((o) => ({ name: safeName(o.name), description: said(o.description, o.name), ...o.type === 2 ? { subcommands: subsOf(o.options ?? []) } : { options: optionsOf(o.options) } }));
   function bridgeCommand(cmd) {
-    const options = (cmd.options ?? []).filter((o) => o.type !== 1 && o.type !== 2).map((o) => ({
-      name: safeName(o.name),
-      description: String(o.description ?? o.name).slice(0, 100),
-      type: TYPE_NAME[o.type] ?? "text",
-      required: !!o.required,
-      choices: o.choices?.map((c) => ({ name: String(c.name ?? c.label ?? c.value), value: c.value }))
-    }));
-    const subs2 = (cmd.options ?? []).filter((o) => o.type === 1);
-    if (subs2.length) skip(`subcommands of /${cmd.name}`);
-    const remove = P2.commands.register({
+    const defs = cmd.options ?? [], subs2 = subsOf(defs);
+    const argsOf = (args, sctx) => {
+      if (!subs2.length) return buildOpts(defs, args, sctx);
+      const at = (level, path) => {
+        const o = level.find((x) => isSub(x) && safeName(x.name) === path[0]);
+        return o ? [{ name: o.name, type: o.type, options: o.type === 2 ? at(o.options ?? [], path.slice(1)) : buildOpts(o.options ?? [], args, sctx) }] : [];
+      };
+      return at(defs, sctx?.subcommand ?? []);
+    };
+    const remove = P3.commands.register({
       name: safeName(cmd.name),
-      description: String(cmd.description ?? cmd.name).slice(0, 100),
-      options,
-      async execute(args, sctx) {
-        noteChannel(sctx?.channelId);
-        const opts = buildOpts(cmd.options?.filter((o) => o.type !== 1 && o.type !== 2), args, sctx);
-        const ctx = { channel: channelObj(sctx?.channelId), guild: state.channels.get(sctx?.channelId)?.guild_id ? state.guilds.get(state.channels.get(sctx.channelId).guild_id) ?? { id: state.channels.get(sctx.channelId).guild_id } : void 0, _sunbird: sctx };
-        const res = await cmd.execute(opts, ctx);
-        if (res == null) return;
-        if (typeof res === "string") return res;
-        if (res.cancel) return;
-        if (typeof res.content === "string" && res.content) return res.content;
+      description: said(cmd.description, cmd.name),
+      ...subs2.length ? { subcommands: subs2 } : { options: optionsOf(defs) },
+      execute(args, sctx) {
+        const channelId = sctx?.channelId ?? state.channelId;
+        noteChannel(channelId);
+        const guild = state.guildId;
+        const failed = (e) => {
+          warn(`/${cmd.name}: ${e?.message ?? e}`);
+          sctx?.reply?.(`/${cmd.name} failed: ${e?.message ?? e}`);
+        };
+        const text = (r) => (typeof r === "string" ? r : r?.cancel ? "" : typeof r?.content === "string" ? r.content : "") || void 0;
+        let res;
+        try {
+          res = cmd.execute(argsOf(args, sctx), { channel: channelObj(channelId), guild: guild ? state.guilds.get(guild) ?? { id: guild } : void 0, _sunbird: sctx });
+        } catch (e) {
+          return void failed(e);
+        }
+        if (typeof res?.then !== "function") return text(res);
+        return void res.then(async (r) => {
+          const content = text(r);
+          if (!content) return;
+          const sent = await P3.discord.post(`/channels/${channelId}/messages`, { content });
+          if (!sent.ok) throw new Error(`Discord answered HTTP ${sent.status}`);
+        }).catch(failed);
       }
     });
     report.commands.push(cmd.name);
@@ -851,9 +1028,9 @@
   var sendHooked = false;
   var editHooked = false;
   function ensureSendHook() {
-    if (sendHooked || !P2.messages) return;
+    if (sendHooked || !P3.messages) return;
     sendHooked = true;
-    P2.messages.onSend((text, ctx) => {
+    P3.messages.onSend((text, ctx) => {
       noteChannel(ctx.channelId);
       const msg = { content: text, invalidEmojis: [], tts: false, validNonShortcutEmojis: [] };
       const extra = {};
@@ -876,9 +1053,9 @@
     });
   }
   function ensureEditHook() {
-    if (editHooked || !P2.discord?.onRequest) return;
+    if (editHooked || !P3.discord?.onRequest) return;
     editHooked = true;
-    P2.discord.onRequest({ method: "PATCH", pathIncludes: "/messages/" }, (req) => {
+    P3.discord.onRequest({ method: "PATCH", pathIncludes: "/messages/" }, (req) => {
       const m = /^\/channels\/(\d+)\/messages\/(\d+)$/.exec(req.path.split("?")[0]);
       const body = req.json();
       if (!m || typeof body?.content !== "string") return;
@@ -935,33 +1112,88 @@
       wrap: (v) => ({ type: "VOICE_STATE_UPDATES", voiceStates: [{ guildId: v.guild_id, channelId: v.channel_id, userId: v.user_id, sessionId: v.session_id, mute: !!v.mute, deaf: !!v.deaf, selfMute: !!v.self_mute, selfDeaf: !!v.self_deaf, selfVideo: !!v.self_video, selfStream: !!v.self_stream, suppress: !!v.suppress }] })
     }
   };
-  var fluxInfo = (type) => FLUX[type] ?? { sig: camelType(type), wrap: (p) => ({ type, ...camelShallow(p) }) };
+  var relationship = (type) => ({ wrap: (r) => ({ type, relationship: { id: r.user_id ?? r.id, type: r.type, nickname: r.nickname ?? null, since: r.since, user: aliasUser(r.user) } }) });
+  var channelEvent = (type) => ({ wrap: (c) => ({ type, channel: { ...c, ...channelObj(c.id), name: c.name, guild_id: c.guild_id ?? null, type: c.type } }) });
+  var memberEvent = (type) => ({ wrap: (m) => ({ type, guildId: m.guild_id, user: aliasUser(m.user), nick: m.nick ?? null, roles: m.roles ?? [], joinedAt: m.joined_at }) });
+  var voiceOf = (v, guild) => ({ guildId: v.guild_id ?? guild, channelId: v.channel_id, userId: v.user_id, sessionId: v.session_id, mute: !!v.mute, deaf: !!v.deaf, selfMute: !!v.self_mute, selfDeaf: !!v.self_deaf, selfVideo: !!v.self_video, selfStream: !!v.self_stream, suppress: !!v.suppress });
+  Object.assign(FLUX, {
+    RELATIONSHIP_ADD: relationship("RELATIONSHIP_ADD"),
+    RELATIONSHIP_REMOVE: relationship("RELATIONSHIP_REMOVE"),
+    RELATIONSHIP_UPDATE: relationship("RELATIONSHIP_UPDATE"),
+    CHANNEL_CREATE: channelEvent("CHANNEL_CREATE"),
+    CHANNEL_DELETE: channelEvent("CHANNEL_DELETE"),
+    THREAD_CREATE: channelEvent("THREAD_CREATE"),
+    THREAD_DELETE: channelEvent("THREAD_DELETE"),
+    THREAD_UPDATE: channelEvent("THREAD_UPDATE"),
+    CHANNEL_UPDATES: { sig: "channelUpdate", wrap: (c) => ({ type: "CHANNEL_UPDATES", channels: [channelEvent("").wrap(c).channel] }) },
+    GUILD_DELETE: { wrap: (g2) => ({ type: "GUILD_DELETE", guild: { id: g2.id, unavailable: !!g2.unavailable } }) },
+    GUILD_UPDATE: { wrap: (g2) => ({ type: "GUILD_UPDATE", guild: vcGuild(g2) }) },
+    GUILD_MEMBER_ADD: memberEvent("GUILD_MEMBER_ADD"),
+    GUILD_MEMBER_REMOVE: memberEvent("GUILD_MEMBER_REMOVE"),
+    GUILD_MEMBER_UPDATE: memberEvent("GUILD_MEMBER_UPDATE"),
+    PRESENCE_UPDATES: { sig: "presenceUpdate", wrap: (p) => ({ type: "PRESENCE_UPDATES", updates: [{ guildId: p.guild_id, user: aliasUser(p.user), status: p.status, activities: p.activities ?? [], clientStatus: p.client_status ?? {} }] }) },
+    POST_CONNECTION_OPEN: { sig: "ready", wrap: () => ({ type: "POST_CONNECTION_OPEN" }) }
+  });
+  Object.assign(FLUX.VOICE_STATE_UPDATES, {
+    wrap: (v) => ({ type: "VOICE_STATE_UPDATES", voiceStates: [voiceOf(v)] }),
+    also: ["voiceStateUpdateBatch", (b) => ({ type: "VOICE_STATE_UPDATES", voiceStates: (b.updated_voice_states ?? []).map((v) => voiceOf(v, b.guild_id)) })]
+  });
+  var fluxInfo = (type) => ({ sig: camelType(type), wrap: (p) => ({ type, ...camelShallow(p) }), ...FLUX[type] });
   function camelShallow(p) {
     if (!p || typeof p !== "object") return {};
     const o = {};
     for (const [k, v] of Object.entries(p)) o[k.replace(/_([a-z])/g, (_, c) => c.toUpperCase())] = v;
     return o;
   }
+  var LOCAL = {
+    CHANNEL_SELECT(emit) {
+      if (!P3.here) return false;
+      let last = state.channelId, live2 = true;
+      onCleanup(() => {
+        live2 = false;
+      });
+      (async () => {
+        while (live2) {
+          await P3.sleep(700);
+          const now = state.channelId;
+          if (live2 && now !== last) {
+            last = now;
+            emit({ type: "CHANNEL_SELECT", channelId: now, guildId: state.guildId });
+          }
+        }
+      })();
+    },
+    VOICE_CHANNEL_SELECT(emit) {
+      if (!P3.gateway?.voiceStateUpdate) return false;
+      let last = null;
+      P3.on(P3.gateway.voiceStateUpdate, (v) => {
+        if (!v || v.user_id !== (state.me?.id ?? P3.here?.()?.userId) || (v.channel_id ?? null) === last) return;
+        emit({ type: "VOICE_CHANNEL_SELECT", channelId: v.channel_id ?? null, currentVoiceChannelId: last, guildId: v.guild_id ?? null });
+        last = v.channel_id ?? null;
+      });
+    }
+  };
   var subs = /* @__PURE__ */ new Map();
   function fluxSubscribe(type, cb) {
-    const info = fluxInfo(type);
-    const sig = P2.gateway?.[info.sig];
     const entry = { cb, alive: true };
-    if (!sig) {
-      skip(`flux ${type}`);
-      return;
-    }
-    const list = subs.get(type) ?? [];
-    list.push(entry);
-    subs.set(type, list);
-    P2.on(sig, (p) => {
+    const call = (e) => {
       if (!entry.alive) return;
       try {
-        cb(info.wrap(p));
-      } catch (e) {
-        warn(`flux ${type}: ${e.message}`);
+        const r = cb(e);
+        r?.catch?.((x) => warn(`flux ${type}: ${x?.message ?? x}`));
+      } catch (x) {
+        warn(`flux ${type}: ${x.message}`);
       }
-    });
+    };
+    if (LOCAL[type]) {
+      if (LOCAL[type](call) === false) return skip(`flux ${type}`);
+    } else {
+      const info = fluxInfo(type), sig = P3.gateway?.[info.sig];
+      if (!sig) return skip(`flux ${type}`);
+      P3.on(sig, (p) => call(info.wrap(p ?? {})));
+      if (info.also && P3.gateway[info.also[0]]) P3.on(P3.gateway[info.also[0]], (p) => call(info.also[1](p ?? {})));
+    }
+    subs.set(type, [...subs.get(type) ?? [], entry]);
     report.flux.push(type);
   }
   var MENU_ITEM = /* @__PURE__ */ new Set(["MenuItem", "MenuCheckboxItem", "MenuRadioItem", "MenuControlItem"]);
@@ -992,12 +1224,13 @@
   }
   var DRY_MESSAGE = { id: "1", channel_id: "1", guild_id: "1", content: "x", type: 0, flags: 0, pinned: false, author: { id: "2", username: "u", bot: false }, attachments: [{ id: "1", url: "https://cdn.discordapp.com/attachments/1/1/x.txt", proxy_url: "https://media.discordapp.net/x.txt", filename: "x.txt", content_type: "text/plain", size: 1 }], embeds: [{ type: "rich", url: "https://example.com", title: "t" }], reactions: [{ emoji: { id: null, name: "\u{1F44D}" }, count: 1 }], sticker_items: [{ id: "1", name: "s", format_type: 1 }], mentions: [], components: [], message_snapshots: [], messageSnapshots: [] };
   function withDryState(fn) {
-    const keep = { channelId: state.channelId, ch: state.channels.get("1"), g: state.guilds.get("1"), u: state.users.get("2"), m: state.me };
-    state.channelId = "1";
+    var _a;
+    const keep = { ch: state.channels.get("1"), g: state.guilds.get("1"), u: state.users.get("2"), m: state.me };
+    setDry(true);
     state.channels.set("1", { id: "1", guild_id: "1", type: 0, name: "channel" });
-    state.guilds.set("1", { id: "1", name: "guild", owner_id: "2", roles: [{ id: "1", name: "@everyone", position: 0, permissions: "0", color: 0 }, { id: "3", name: "role", position: 1, permissions: "0", color: 255 }] });
+    state.guilds.set("1", vcGuild({ id: "1", name: "guild", owner_id: "2", roles: [{ id: "1", name: "@everyone", position: 0, permissions: "0", color: 0 }, { id: "3", name: "role", position: 1, permissions: "0", color: 255 }] }));
     state.users.set("2", vcUser({ id: "2", username: "user" }));
-    state.me ?? (state.me = vcUser({ id: "9", username: "me" }));
+    (_a = state).me ?? (_a.me = vcUser({ id: "9", username: "me" }));
     const hadRel = state.relationships.get("2"), hadVoice = state.voice.get("2");
     if (!hadRel) state.relationships.set("2", { type: 1, nickname: null });
     if (!hadVoice) state.voice.set("2", { user_id: "2", channel_id: "1", guild_id: "1" });
@@ -1006,7 +1239,7 @@
     } finally {
       hadRel ? state.relationships.set("2", hadRel) : state.relationships.delete("2");
       hadVoice ? state.voice.set("2", hadVoice) : state.voice.delete("2");
-      state.channelId = keep.channelId;
+      setDry(false);
       keep.ch ? state.channels.set("1", keep.ch) : state.channels.delete("1");
       keep.g ? state.guilds.set("1", keep.g) : state.guilds.delete("1");
       keep.u ? state.users.set("2", keep.u) : state.users.delete("2");
@@ -1059,14 +1292,17 @@
         const att = (m.attachments ?? [])[0];
         const link = att?.url ?? m.embeds?.find((e) => e?.url)?.url ?? /https?:\/\/\S+/.exec(m.content ?? "")?.[0];
         const media = att && String(att.content_type ?? "").startsWith("image") ? att.url : m.embeds?.find((e) => e?.image?.url)?.image.url;
-        return { message: vcMessage(m), msg: vcMessage(m), channel: channelObj(ctx.channelId), guildId: m.guild_id ?? state.channels.get(ctx.channelId)?.guild_id, itemSrc: media, itemHref: link, attachment: att, mediaItem: media ? { type: "IMAGE", url: media } : void 0 };
+        return { message: vcMessage(m), msg: vcMessage(m), channel: channelObj(ctx.channelId), guildId: m.guild_id ?? state.channels.get(ctx.channelId)?.guild_id ?? state.guildId, itemSrc: media, itemHref: link, attachment: att, mediaItem: media ? { type: "IMAGE", url: media } : void 0 };
       }
       if (target === "user") {
         const id = ctx.userId ?? ctx.id;
-        return { user: state.users.get(id) ?? vcUser({ id, username: id }), channel: channelObj(state.channelId), guildId: void 0, channelId: state.channelId };
+        return { user: userOf(id) ?? vcUser({ id, username: id }), channel: channelObj(state.channelId), guildId: state.guildId ?? void 0, channelId: state.channelId };
       }
-      if (target === "guild") return { guild: state.guilds.get(ctx.guildId ?? ctx.id) ?? { id: ctx.guildId ?? ctx.id }, guildId: ctx.guildId ?? ctx.id };
-      return { channel: { ...channelObj(ctx.channelId ?? ctx.id), ...state.channels.get(ctx.channelId ?? ctx.id) ?? {} }, guildId: ctx.guildId };
+      if (target === "guild") return { guild: (want("guilds"), state.guilds.get(ctx.guildId ?? ctx.id)) ?? { id: ctx.guildId ?? ctx.id }, guildId: ctx.guildId ?? ctx.id };
+      {
+        const channel = channelObj(ctx.channelId ?? ctx.id);
+        return { channel, guildId: ctx.guildId ?? channel.guild_id ?? void 0, guild: state.guilds.get(ctx.guildId ?? channel.guild_id) };
+      }
     };
     const find = (ctx, key) => runMenuPatch(patches, navId, propsFor(ctx)).find((r) => rowKey(r) === key);
     const press = (r) => {
@@ -1089,8 +1325,8 @@
       };
       if (row.children.length) opts.children = row.children.map((c, i) => ({ label: c.label, danger: c.danger, onPress: (ctx) => press(find(ctx, key)?.children[i]) }));
       else opts.onPress = (ctx) => press(find(ctx, key));
-      if (target === "message") P2.ui.addMessageAction(opts);
-      else if (P2.ui.addMenuAction) P2.ui.addMenuAction({ target, ...opts });
+      if (target === "message") P3.ui.addMessageAction(opts);
+      else if (P3.ui.addMenuAction) P3.ui.addMenuAction({ target, ...opts });
       else {
         skip(`contextMenu ${navId} (desktop only)`);
         continue;
@@ -1109,12 +1345,12 @@
   function definePlugin(def) {
     return def;
   }
-  function startPlugin(def) {
+  function startPlugin(def, needs = []) {
     report.name = def.name;
     report.description = typeof def.description === "string" ? def.description : "";
     state.pluginName = def.name;
-    GUARD("observe", observe);
-    GUARD("send hook", ensureSendHook);
+    GUARD("observe", () => observe(needs));
+    if (!P3.here) GUARD("send hook", ensureSendHook);
     report.patches = Array.isArray(def.patches) ? def.patches.length : def.patches ? 1 : 0;
     for (const k of ["toolboxActions", "userProfileBadge", "renderChatBarButton", "managedStyle"]) if (def[k]) skip(k);
     if (def.options && !def.settings) def.settings = definePluginSettings(def.options);
@@ -1133,9 +1369,9 @@
           return null;
         }
       };
-      const dry = withDryState(() => probe({ ...DRY_MESSAGE }) ?? probe({ ...DRY_MESSAGE, author: { id: state.me?.id ?? "9", username: "me", bot: false } }));
-      P2.ui.addMessageAction({
-        label: dry?.label ?? def.name,
+      const dry2 = withDryState(() => probe({ ...DRY_MESSAGE }) ?? probe({ ...DRY_MESSAGE, author: { id: state.me?.id ?? "9", username: "me", bot: false } }));
+      P3.ui.addMessageAction({
+        label: dry2?.label ?? def.name,
         visible: (ctx) => {
           noteChannel(ctx.channelId);
           return !!ctx.message && !!probe(ctx.message);
@@ -1149,9 +1385,9 @@
           }
         }
       });
-      report.menus.push(`popover: ${dry?.label ?? def.name}`);
+      report.menus.push(`popover: ${dry2?.label ?? def.name}`);
     });
-    if (def.chatBarButton?.render && P2.ui?.addComposerButton) GUARD("chatBarButton", () => {
+    if (def.chatBarButton?.render && P3.ui?.addComposerButton) GUARD("chatBarButton", () => {
       const cb = def.chatBarButton;
       const button = (ctx) => {
         const channel = channelObj(ctx?.channelId ?? state.channelId ?? "1");
@@ -1173,8 +1409,8 @@
         return;
       }
       const label = String(first.props.tooltip ?? first.props.label ?? def.name);
-      P2.ui.addComposerButton({
-        icon: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v4h4v2h-4v4h-2v-4H7v-2h4V7z"/></svg>',
+      P3.ui.addComposerButton({
+        icon: cb.icon && svgOf(createElement(cb.icon, {})) || svgOf(first) || '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v4h4v2h-4v4h-2v-4H7v-2h4V7z"/></svg>',
         label,
         onPress: (ctx) => {
           try {
@@ -1189,17 +1425,21 @@
     });
     const ctxMsg = (ctx) => ({ message: vcMessage(ctx.message), channel: channelObj(ctx.channelId), channelId: ctx.channelId, guildId: ctx.message?.guild_id });
     const text = (node) => textOf(node).trim();
-    if (def.renderMessageAccessory && P2.ui?.addMessageAccessory) GUARD("renderMessageAccessory", () => {
+    if (def.renderMessageAccessory && P3.ui?.addMessageAccessory) GUARD("renderMessageAccessory", () => {
       report.rendered.push("renderMessageAccessory");
-      P2.ui.addMessageAccessory({ placement: "content", render: (ctx) => ctx.message ? text(def.renderMessageAccessory(ctxMsg(ctx))) || null : null });
+      P3.ui.addMessageAccessory({ placement: "content", render: (ctx) => ctx.message ? text(def.renderMessageAccessory(ctxMsg(ctx))) || null : null });
     });
-    if (def.renderMessageDecoration && P2.ui?.addMessageAccessory) GUARD("renderMessageDecoration", () => {
+    if (def.renderMessageDecoration && P3.ui?.addMessageAccessory) GUARD("renderMessageDecoration", () => {
       report.rendered.push("renderMessageDecoration");
-      P2.ui.addMessageAccessory({ placement: "header", render: (ctx) => ctx.message ? text(def.renderMessageDecoration(ctxMsg(ctx))) || null : null });
+      P3.ui.addMessageAccessory({ placement: "header", render: (ctx) => ctx.message ? text(def.renderMessageDecoration(ctxMsg(ctx))) || null : null });
     });
-    if (def.renderMemberListDecorator && P2.ui?.addMemberDecoration) GUARD("renderMemberListDecorator", () => {
+    if (def.renderMemberListDecorator && P3.ui?.addMemberDecoration) GUARD("renderMemberListDecorator", () => {
       report.rendered.push("renderMemberListDecorator");
-      P2.ui.addMemberDecoration({ render: ({ userId }) => text(def.renderMemberListDecorator({ user: state.users.get(userId) ?? vcUser({ id: userId }), activities: [], isMobile: false })) || null });
+      P3.ui.addMemberDecoration({ render: ({ userId }) => {
+        const tree = def.renderMemberListDecorator({ user: userOf(userId) ?? vcUser({ id: userId }), activities: state.presences.get(userId)?.activities ?? [], isMobile: false });
+        const svg = svgOf(tree), said2 = text(tree);
+        return svg ? { text: said2, icons: [{ svg }] } : said2 || null;
+      } });
     });
     if (def.start) GUARD("start", () => {
       const r = def.start();
@@ -1266,5 +1506,5 @@
   });
 
   // bridge-entry:entry
-  startPlugin(tidalEmbeds_default);
+  startPlugin(tidalEmbeds_default, "".split(" "));
 })();

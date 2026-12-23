@@ -1,12 +1,12 @@
 // @description Gives every user their own color, like an IRC client, by tinting their messages or adding a colored dot after their name (port of Equicord's IrcColors)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 
 const redraw = () => { tint.update?.(); dot?.update?.(); };
 const S = phoenix.settings.define({
-  style: { type: "select", title: "Where to show the color", options: [{ value: "tint", label: "Name and text" }, { value: "dot", label: "A dot after the name" }], default: "tint", onChange: redraw },
-  lightness: { type: "number", title: "Lightness (%)", description: "Lower it if the colors are too light.", default: 70, onChange: redraw },
-  saturation: { type: "number", title: "Saturation (%)", default: 100, onChange: redraw },
+  style: { type: "select", title: "Where to show the color", options: [{ value: "tint", label: "Name and text" }, { value: "text", label: "Text only" }, { value: "dot", label: "A dot after the name" }], default: "tint", onChange: redraw },
+  lightness: { type: "slider", min: 0, max: 100, step: 1, title: "Lightness (%)", description: "Lower it if the colors are too light.", default: 70, onChange: redraw },
+  saturation: { type: "slider", min: 0, max: 100, step: 1, title: "Saturation (%)", default: 100, onChange: redraw },
   seed: { type: "text", title: "Seed", description: "Changing this reshuffles everyone's color.", default: "", onChange: redraw },
   onlyDms: { type: "switch", title: "Only in DMs", default: false, onChange: redraw },
 });
@@ -29,9 +29,9 @@ const tint = phoenix.ui.addMessageAccessory({
   placement: "content",
   render(ctx) {
     const m = ctx.message;
-    if (S.style !== "tint" || !m?.author?.id) return null;
-    if (S.onlyDms && m.guild_id) return null;
-    return { text: "", tint: colorOf(m.author.id) };
+    if (S.style === "dot" || !m?.author?.id) return null;
+    if (S.onlyDms && phoenix.here?.()?.guildId) return null;
+    return S.style === "text" ? { text: "", textColor: colorOf(m.author.id) } : { text: "", tint: colorOf(m.author.id) };
   },
 });
 const dot = phoenix.ui.addMessageHeaderDecoration?.({

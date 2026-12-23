@@ -1,5 +1,5 @@
 // @description Shows a conversion under messages that mention imperial or metric units, like "5 mi ≈ 8.05 km" (port of Equicord's UnitConverter)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 
 const settings = phoenix.settings.define({
@@ -7,6 +7,7 @@ const settings = phoenix.settings.define({
     type: "select",
     title: "Convert to",
     options: [{ value: "metric", label: "Metric" }, { value: "imperial", label: "Imperial" }],
+    onChange: () => row.update?.(),
   },
 });
 
@@ -34,7 +35,7 @@ const RULES = [
 
 const fmt = (v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "");
 
-phoenix.ui.addMessageAccessory({
+const row = phoenix.ui.addMessageAccessory({
   placement: "content",
   render(ctx) {
     const content = ctx.message?.content;

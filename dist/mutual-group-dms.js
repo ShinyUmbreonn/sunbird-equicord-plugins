@@ -1,29 +1,22 @@
 // @description Lists the group chats you share with someone at the end of their profile (port of Equicord's MutualGroupDMs)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
-// @permissions discord
+// @permissions gateway discord
 
-let channels = null;
-let fetchedAt = 0;
-
-async function groups() {
-  if (channels && Date.now() - fetchedAt < 2 * 60 * 1000) return channels;
-  const res = await phoenix.discord.get("/users/@me/channels");
-  channels = res.ok ? (await res.json()).filter((c) => c.type === 3) : [];
-  fetchedAt = Date.now();
-  return channels;
+const J = "CAST(v AS TEXT)";
+// Phoenix keeps every group in its own cache, so opening a profile asks Discord nothing.
+async function groups(userId) {
+  const rows = await phoenix.stores.sql(`SELECT ${J} AS v FROM channels WHERE json_extract(${J}, '$.type') = 3 AND instr(${J}, ?) > 0`, `"${userId}"`);
+  const found = rows.map((r) => JSON.parse(r.v)).filter((c) => (c.recipient_ids ?? (c.recipients ?? []).map((r) => r.id)).includes(userId));
+  const ids = [...new Set(found.filter((c) => !c.name).flatMap((c) => c.recipient_ids ?? []))], names = new Map();
+  if (ids.length) for (const r of await phoenix.stores.sql(`SELECT ${J} AS v FROM users WHERE k IN (${ids.map(() => "?").join(",")})`, ...ids)) { const u = JSON.parse(r.v); names.set(u.id, u.global_name || u.username); }
+  return found.map((c) => c.name || (c.recipient_ids ?? []).map((id) => names.get(id)).filter(Boolean).join(", ") || "Unnamed group");
 }
 
 phoenix.ui.addProfileSection({
   title: "Mutual group chats",
-  async render({ userId }) {
-    if (!userId) return null;
-    try {
-      const shared = (await groups()).filter((c) => (c.recipients ?? []).some((r) => r.id === userId));
-      if (!shared.length) return null;
-      return shared.map((c) => c.name || (c.recipients ?? []).map((r) => r.global_name || r.username).join(", ") || c.id).join("\n");
-    } catch {
-      return null;
-    }
+  async render({ userId, currentUserId }) {
+    if (!userId || userId === currentUserId) return null;
+    try { return (await groups(userId)).join("\n") || null; } catch (e) { phoenix.log.debug(`MutualGroupDMs: ${e?.message ?? e}`); return null; }
   },
 });

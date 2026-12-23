@@ -1,10 +1,10 @@
 // @description Fun and useful text commands: /choose, /rolldice, /flipcoin, /ask, /randomnumber, /transform, /wordcount, /countdown, /lenny, /mock, /slap, /freaky, /morse, /uwuify, /echo (the offline commands of Equicord's MoreCommands)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const int = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-const cmd = (name, description, options, execute) => phoenix.commands.register({ name, description, options, execute });
+const cmd = (name, description, options, execute) => phoenix.commands.register({ name, description, options, execute: (args, ctx) => execute(String(args ?? ""), ctx) });
 const text = (name, description, required = true) => ({ name, description, type: "text", required });
 
 cmd("choose", "Pick one of several comma-separated options", [text("choices", "Comma-separated choices")], (a) => {
@@ -13,7 +13,7 @@ cmd("choose", "Pick one of several comma-separated options", [text("choices", "C
 });
 
 cmd("rolldice", "Roll dice: 2d6, d20 or just a number of sides", [text("dice", "e.g. 2d6", false)], (a) => {
-  const m = /^(\d{0,2})d?(\d{1,4})$/i.exec(a.trim() || "6");
+  const m = /^(?:(\d{0,2})d)?(\d{1,4})$/i.exec(a.trim() || "6");
   if (!m) return "> Use a format like `2d6` or `d20`.";
   const count = Math.min(Number(m[1] || 1), 50), sides = Math.max(Number(m[2]), 2);
   const rolls = Array.from({ length: count }, () => int(1, sides));
@@ -32,9 +32,8 @@ const BALL = [
 ];
 cmd("ask", "Ask the magic 8-ball", [text("question", "Your question")], (a) => `> 🎱 **${a.trim()}**\n> ${pick(BALL)}`);
 
-cmd("randomnumber", "A random whole number", [text("range", "min max (defaults to 1 100)", false)], (a) => {
-  const [lo = 1, hi = 100] = a.trim().split(/[\s,-]+/).filter(Boolean).map(Number);
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return "> Give me two numbers.";
+cmd("randomnumber", "A random whole number", [{ name: "min", description: "Lowest (1)", type: "integer" }, { name: "max", description: "Highest (100)", type: "integer" }], (_a, ctx) => {
+  const lo = ctx.options?.min ?? Math.min(1, ctx.options?.max ?? 1), hi = ctx.options?.max ?? Math.max(100, lo);
   return `> 🔢 ${int(Math.min(lo, hi), Math.max(lo, hi))}`;
 });
 
@@ -53,11 +52,7 @@ cmd(
     { name: "mode", description: "How to change it", type: "text", required: true, choices: Object.keys(TRANSFORMS).map((k) => ({ name: k, value: k })) },
     text("text", "The text"),
   ],
-  (a) => {
-    const [mode, ...rest] = a.trim().split(/\s+/);
-    const fn = TRANSFORMS[mode];
-    return fn && rest.length ? fn(rest.join(" ")) : `> Modes: ${Object.keys(TRANSFORMS).join(", ")}`;
-  },
+  (_a, ctx) => TRANSFORMS[ctx.options.mode]?.(ctx.options.text),
 );
 
 cmd("wordcount", "Count the words and characters of some text", [text("text", "The text")], (a, ctx) => {
@@ -78,7 +73,7 @@ cmd("echo", "Show yourself some text, only you see it", [text("text", "The text"
 cmd("mock", "mOcK sOmE tExT", [text("text", "The text")], (a) =>
   Array.from(a).map((c, i) => (i % 2 ? c.toUpperCase() : c.toLowerCase())).join(""));
 cmd("slap", "Slap someone with a random object", [{ name: "who", description: "Who to slap", type: "user", required: true }], (a) => {
-  const target = /^\d+$/.test(a.trim()) ? `<@${a.trim()}>` : a.trim();
+  const id = /\d{5,}/.exec(a)?.[0], target = id ? `<@${id}>` : a.trim();
   return `*slaps ${target} with ${pick(["a large trout", "a wet noodle", "a rubber duck", "a pillow", "a baguette", "a rolled-up newspaper"])}*`;
 });
 

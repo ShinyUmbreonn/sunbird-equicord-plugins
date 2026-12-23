@@ -1,10 +1,10 @@
 // @description Explains tone indicators like /srs and /j under messages that use them (port of Equicord's ToneIndicators)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 
 const settings = phoenix.settings.define({
-  prefix: { type: "text", title: "Prefix", description: "What comes before an indicator", default: "/" },
-  custom: { type: "text", title: "Your own indicators", description: "Format: jk=Joking; ez=Easy", default: "" },
+  prefix: { type: "text", title: "Prefix", description: "What comes before an indicator", default: "/", onChange: () => compile() },
+  custom: { type: "text", title: "Your own indicators", description: "Format: jk=Joking; ez=Easy", default: "", onChange: () => compile() },
 });
 
 const DEFAULTS = {
@@ -28,16 +28,21 @@ function table() {
   return t;
 }
 
-phoenix.ui.addMessageAccessory({
+let prefix, t, re, row = null;
+function compile() {
+  prefix = settings.prefix || "/";
+  t = table();
+  // The indicator must follow whitespace and end the word: that leaves s/old/new and URLs alone.
+  re = new RegExp(`(?:^|\\s)${esc(prefix)}(${Object.keys(t).sort((a, b) => b.length - a.length).map(esc).join("|")})(?=\\s|$|[^\\s\\w/])`, "giu");
+  row?.update?.();
+}
+compile();
+
+row = phoenix.ui.addMessageAccessory({
   placement: "content",
   render(ctx) {
     const content = ctx.message?.content;
-    if (!content) return null;
-    const prefix = settings.prefix || "/";
-    const t = table();
-    const keys = Object.keys(t).sort((a, b) => b.length - a.length).map(esc);
-    // The indicator must follow whitespace and end the word: that leaves s/old/new and URLs alone.
-    const re = new RegExp(`(?:^|\\s)${esc(prefix)}(${keys.join("|")})(?=\\s|$|[^\\s\\w/])`, "giu");
+    if (!content?.includes(prefix)) return null;
     const seen = new Map();
     for (const m of content.matchAll(re)) seen.set(m[1].toLowerCase(), t[m[1].toLowerCase()]);
     if (!seen.size) return null;

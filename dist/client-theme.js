@@ -1,12 +1,12 @@
 // @description Colors Discord's whole interface from one accent color you pick, light or dark (port of Equicord's ClientTheme)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 
 const S = phoenix.settings.define({
   enabled: { type: "switch", title: "Apply the color", description: "Off until you turn it on: a color from here replaces whatever theme is saved in the Themes tab.", default: false, onChange: () => apply() },
-  color: { type: "text", title: "Accent color", description: "Hex, such as #5865f2.", default: "#5865f2", onChange: () => apply() },
+  color: { type: "color", title: "Accent color", default: "#5865f2", onChange: () => apply() },
   light: { type: "switch", title: "Light theme", default: false, onChange: () => apply() },
-  tint: { type: "number", title: "How much the color tints the backgrounds (0-100)", default: 35, onChange: () => apply() },
+  tint: { type: "slider", min: 0, max: 100, step: 1, title: "How much the color tints the backgrounds (%)", default: 35, onChange: () => apply() },
 });
 
 function parse(hex) {
@@ -57,13 +57,14 @@ phoenix.onUnload(clear);
 phoenix.commands.register({
   name: "clienttheme",
   description: "Color the interface from a hex color, or off",
-  options: [{ name: "color", description: "A hex color such as #3ba55d, or off", type: "string" }],
+  options: [{ name: "color", description: "A hex color such as #3ba55d, or off", type: "text" }],
   execute(args, ctx) {
     const q = String(args ?? "").trim();
-    if (!q) return void ctx.reply(`Accent ${S.color}, ${S.light ? "light" : "dark"}. /clienttheme #hex to change it for now; set it permanently in the plugin's settings.`);
-    if (q.toLowerCase() === "off") { clear(); return void ctx.reply("Back to Discord's colors."); }
+    if (!q) return void ctx.reply(`Accent ${S.color}, ${S.light ? "light" : "dark"}. /clienttheme #hex changes it.`);
+    if (q.toLowerCase() === "off") { S.enabled = false; clear(); return void ctx.reply("Back to Discord's colors."); }
     const c = parse(q);
     if (!c) return void ctx.reply(`"${q}" is not a hex color.`);
+    if (phoenix.themes?.supported?.()) { S.color = c.hex; S.enabled = true; }
     const set = phoenix.themes?.setCss?.(css(c, !!S.light, Number(S.tint) || 0));
     applied = !!set || applied;
     ctx.reply(set ? `Accent ${c.hex}.` : "This Discord build can't be themed.");

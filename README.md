@@ -1,13 +1,13 @@
 # Equicord plugins for Sunbird
 
-A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **135 plugins** from the Equicord and Vencord
+A plugin repository for [Sunbird](https://sunbird.tools) (Discord Phoenix): **143 plugins** from the Equicord and Vencord
 plugin lists. Add it in **Settings → Sunbird** as a plugin repository, and the plugins show up in the catalog beside the
 official ones.
 
-- **42 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
+- **59 hand-written** Sunbird plugins that behave like their Equicord originals (Message Logger+, IRC colors, sed,
   theme tools, ...), written against Phoenix's own API.
-- **93 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
-  63 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
+- **84 bridged** from Equicord's own source by sunbird-equicord-bridge (a build step that compiles Equicord plugins against Phoenix's API), named `eq-<plugin>`.
+  51 of those carry a warning: the original used something only Discord's web client has, so part of it is missing.
 - **Nothing Sunbird already ships is duplicated**, unless the Equicord version does more (`eq-view-raw`, `eq-view-icons` and
   `eq-new-guild-settings` do). Where both exist, `official.json` records which and why.
 
@@ -29,7 +29,7 @@ When a hand-written port exists for a plugin, the bridged copy is left out so th
 
 ## Status and licence
 
-Tested against a fake `phoenix` and loaded in a real QuickJS engine; **not yet run in a live Phoenix client**.
+Tested against a fake `phoenix` and loaded in a real QuickJS engine; **only a few have been run in a live Phoenix client**.
 Client mods go against Discord's Terms of Service.
 
 The bridged plugins contain Equicord and Vencord code, so everything here is under **GPL-3.0-or-later** (see `LICENSE`).

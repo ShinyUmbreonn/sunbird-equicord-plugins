@@ -1,5 +1,5 @@
 // @description /friendinvite create, view and revoke lets you manage your friend invite links (port of Equicord's FriendInvites)
-// @version 1.0.0
+// @version 1.1.0
 // @author sunbird-equicord-ports
 // @permissions discord
 
@@ -8,36 +8,21 @@ const line = (i) => `discord.gg/${i.code} · expires ${when(i.expires_at)} · us
 
 phoenix.commands.register({
   name: "friendinvite",
-  description: "Create, view or revoke your friend invite links",
-  options: [
-    {
-      name: "action",
-      description: "create, view or revoke",
-      type: "text",
-      required: true,
-      choices: [
-        { name: "create", value: "create" },
-        { name: "view", value: "view" },
-        { name: "revoke", value: "revoke" },
-      ],
-    },
+  description: "Links that add whoever opens them as your friend",
+  subcommands: [
+    { name: "create", description: "Make a link and copy it" },
+    { name: "view", description: "Your active links" },
+    { name: "revoke", description: "Turn off all your links" },
   ],
-  async execute(args, ctx) {
-    const action = args.trim().toLowerCase();
-    if (action === "create") {
-      const res = await phoenix.discord.post("/users/@me/invites", {});
-      return void ctx.reply(res.ok ? line(res.json()) : `Couldn't create an invite (HTTP ${res.status}).`);
-    }
-    if (action === "view") {
-      const res = await phoenix.discord.get("/users/@me/invites");
-      if (!res.ok) return void ctx.reply(`Couldn't load your invites (HTTP ${res.status}).`);
+  async execute(_args, ctx) {
+    const [action] = ctx.subcommand ?? [];
+    try {
+      const res = await (action === "create" ? phoenix.discord.post("/users/@me/invites", {}) : action === "revoke" ? phoenix.discord.delete("/users/@me/invites") : phoenix.discord.get("/users/@me/invites"));
+      if (!res.ok) return void ctx.reply(`Discord refused it (HTTP ${res.status}).`);
+      if (action === "revoke") return void ctx.reply("All friend invites revoked.");
+      if (action === "create") { const i = res.json(); phoenix.ui.copy(`https://discord.gg/${i.code}`); return void ctx.reply(`${line(i)} · copied`); }
       const list = res.json();
-      return void ctx.reply(list.length ? list.map(line).join("\n") : "You have no active friend invites.");
-    }
-    if (action === "revoke") {
-      const res = await phoenix.discord.delete("/users/@me/invites");
-      return void ctx.reply(res.ok ? "All friend invites revoked." : `Couldn't revoke them (HTTP ${res.status}).`);
-    }
-    ctx.reply("Usage: /friendinvite create | view | revoke");
+      ctx.reply(list.length ? list.map(line).join("\n") : "You have no active friend invites.");
+    } catch (e) { ctx.reply(`Couldn't reach Discord: ${e?.message ?? e}`); }
   },
 });
