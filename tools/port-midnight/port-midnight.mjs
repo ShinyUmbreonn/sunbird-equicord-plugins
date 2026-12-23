@@ -223,6 +223,9 @@ ${tokenLines}
 :root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
 /* the list is 72px with centered icons, so 8px leaves them where midnight's are; 106% takes it past the row the user card had */
 #rail-nav { margin: 0 0 ${gap} 8px; height: 106%; padding-top: ${gap}; }
+/* the fades at the list's ends are square boxes, wider than the card */
+#rail-nav { overflow: hidden; }
+#rail, #rail-list { border-radius: var(--param-round); overflow: hidden; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
 #channels { padding-bottom: 0; } /* room Discord keeps for the user card, which is below the list here and not over it */
