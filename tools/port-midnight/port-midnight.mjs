@@ -225,6 +225,14 @@ ${tokenLines}
 #rail-nav { margin: 0 0 ${gap} 8px; height: 106%; padding-top: ${gap}; }
 /* shrinks by its left margin, or its right border ends up under the resize handle */
 #sidebar-nav { margin: 0 0 0 16px; width: auto; min-width: 0; flex-shrink: 1; height: 92%; }
+#channels { padding-bottom: 0; } /* room Discord keeps for the user card, which is below the list here and not over it */
+/* the server banner: round like the card's top, and as wide as the card, which is 16px less than Discord made it. The name on it
+   is --white, which midnight makes dark for text on the accent color, so it takes the color it has with no banner */
+#sidebar-nav { overflow: hidden; }
+#guild-banner, #guild-banner-hover, #guild-header-row { border-top-left-radius: var(--param-round); border-top-right-radius: var(--param-round); overflow: hidden; margin-right: 16px; }
+#guild-header::text { color: ${tok("text-strong", "#c0caf5")}; }
+#guild-header::icon, #guild-header-invite::icon { color: ${tok("text-strong", "#c0caf5")}; }
+#guild-header-name-shadow, #guild-header-chevron-shadow, #guild-header-badge-shadow, #guild-header-invite-shadow { opacity: 0; }
 /* the box the user card is in lies over the end of the server list and takes its clicks, so it starts after the list. It has an
    ID with "user" in it. It follows the channel list as that is dragged wider */
 #app-body > div > #*user* { left: 72px; right: 0; width: auto; }
