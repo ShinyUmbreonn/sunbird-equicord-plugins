@@ -1,10 +1,24 @@
 [
   {
+    "name": "at-someone",
+    "description": "@someone in a message mentions a random member of the server, group or DM (port of Equicord's AtSomeone)",
+    "format": "js",
+    "url": "at-someone.js",
+    "sha256": "0e1ced6c95a3c6249e4e88b95673e1525d8ddb682b8a686e4adaebe205f23a19"
+  },
+  {
     "name": "auto-dnd-while-playing",
     "description": "Sets your status to Do Not Disturb while you play a game and puts it back afterwards (port of Equicord's AutoDNDWhilePlaying)",
     "format": "js",
     "url": "auto-dnd-while-playing.js",
     "sha256": "a88aee212033e6cedac79685f5397fe3935c947106a6d416ceb077341d38d7ab"
+  },
+  {
+    "name": "banners-everywhere",
+    "description": "Shows people's profile banners behind their name in the member list, once you have opened their profile. Can also use USRBG banners (port of Equicord's BannersEverywhere)",
+    "format": "js",
+    "url": "banners-everywhere.js",
+    "sha256": "41fda6635a08f388597ae85bcb5f90dc4b2e94bd93f3cd55ec096133d8c1aed1"
   },
   {
     "name": "base-decoder",
@@ -77,11 +91,25 @@
     "sha256": "ec32eb1a2297fa43b447c65479145978e667c6025ae5b8a0ed2a8048a4420c00"
   },
   {
+    "name": "custom-rpc",
+    "description": "A custom activity on your profile (\"Playing ...\"), with your own text, pictures, buttons and timer. Set it up in the plugin's settings; /rpc turns it on and off (port of Vencord's CustomRPC)",
+    "format": "js",
+    "url": "custom-rpc.js",
+    "sha256": "dcb14cdc927e105331a45f13fe878095b44deee90df919705058c504c5af0dbb"
+  },
+  {
     "name": "custom-user-colors",
     "description": "Pick a color for chosen users, shown by tinting their messages or a dot after their name; /usercolor sets one (port of Equicord's CustomUserColors)",
     "format": "js",
     "url": "custom-user-colors.js",
     "sha256": "7b4e41d489886950fb935e7136a0caca02c0df4e909febbf3c617acce9b9c462"
+  },
+  {
+    "name": "decor",
+    "description": "Shows the avatar decorations people picked with Decor, in chat, member lists and profiles. Asks decor.fieryflames.dev about the ids of people you see. Picking your own is done in Equicord or Vencord (port of Vencord's Decor)",
+    "format": "js",
+    "url": "decor.js",
+    "sha256": "7b454d8b065a5d1c8bed7edef46bd56fd684a906371285a42361a976d44d546b"
   },
   {
     "name": "duplicate-category",
@@ -104,14 +132,6 @@
     "format": "js",
     "url": "eq-animalese.js",
     "sha256": "629372d2e8d71b5cca64ec13f93dd7098c4c721eff2cc118d5266e0551853cee",
-    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
-  },
-  {
-    "name": "eq-at-someone",
-    "description": "Mention someone randomly (Equicord AtSomeone, some features missing)",
-    "format": "js",
-    "url": "eq-at-someone.js",
-    "sha256": "dd5d805bf2c62887e57889f93c88e73a9491af46fdace6358446f3f26ce24ce5",
     "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
   },
   {
@@ -175,14 +195,6 @@
     "format": "js",
     "url": "eq-copy-user-mention.js",
     "sha256": "c1a7aa8491af9388c98748225c2cfd389c94bb8c9ff186d54e70ae693df9f7ee"
-  },
-  {
-    "name": "eq-decor",
-    "description": "Create and use your own custom avatar decorations, or pick your favorite from the presets. (Equicord Decor, some features missing)",
-    "format": "js",
-    "url": "eq-decor.js",
-    "sha256": "b264c8c50160d562acdc91ff455bea0e7276efa90d392a28d887fbb7d4500e31",
-    "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
   },
   {
     "name": "eq-download-all-attachments",
@@ -471,13 +483,6 @@
     "url": "eq-quick-reply.js",
     "sha256": "55bd712cf66494cc8aa6ab13e8a82b06799aad432ae14d0e3e99e5c59c6b908b",
     "warning": "Bridged from Equicord: some of the original's features need Discord's web client and are missing here."
-  },
-  {
-    "name": "eq-quoter",
-    "description": "Adds the ability to create an inspirational quote image from a message. (Equicord Quoter)",
-    "format": "js",
-    "url": "eq-quoter.js",
-    "sha256": "d94800bd32574786a9897b70239b7054be915c4a87c410c758fd05085bbe2cac"
   },
   {
     "name": "eq-random-voice",
@@ -905,6 +910,17 @@
     "sha256": "d415cde9662d2079b04932d2771f249bdd2a64db974bdf870134890a8bd5ec12"
   },
   {
+    "name": "quoter",
+    "description": "Quote in a message's menu makes a picture of it with its author's avatar, to send or save. In color or grayscale, as PNG or GIF (port of Equicord's Quoter)",
+    "format": "wasm",
+    "version": "1.0.0",
+    "platform": [
+      "desktop"
+    ],
+    "url": "quoter.wasm",
+    "sha256": "e87dc5c367b05f33abc5e29c5c3132cf80392efedb54e72ab75bfeddc36fd859"
+  },
+  {
     "name": "relationship-notifier",
     "description": "Tells you when someone removes you as a friend, or you leave or are removed from a server or group, including while Discord was closed (port of Equicord's RelationshipNotifier)",
     "format": "js",
@@ -1029,6 +1045,13 @@
     "format": "js",
     "url": "voice-channel-log.js",
     "sha256": "404ff06230a05ff42f9351aa85212ced7ac86c6fa6dd25b3b332a86d23116115"
+  },
+  {
+    "name": "voice-download",
+    "description": "Adds \"Download Voice Message\" to the menu of voice messages: opens the audio file in your browser, where you can save it (port of Vencord's VoiceDownload)",
+    "format": "js",
+    "url": "voice-download.js",
+    "sha256": "b4c0247d7736ca724ea64524b4a9eea92ef1a5aff8d01d0ba86b4ad03efadda0"
   },
   {
     "name": "who-reacted",

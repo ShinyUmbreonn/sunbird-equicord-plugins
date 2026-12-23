@@ -37,6 +37,16 @@ for (const f of readdirSync(join(ports, "plugins")).filter((f) => f.endsWith(".j
   add(join(ports, "plugins"), f);
 }
 
+// compiled plugins (rust/), whose name, description and version are in the module's own manifest
+const built = new URL("../rust/built/", import.meta.url).pathname;
+for (const { name, manifest } of readFileSync(join(built, "plugins.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l))) {
+  if (taken.has(name)) throw new Error(`${name} is both a .js and a compiled plugin`);
+  const bytes = readFileSync(join(built, `${name}.wasm`));
+  copyFileSync(join(built, `${name}.wasm`), join(out, `${name}.wasm`));
+  taken.add(name);
+  index.push({ name, description: manifest.description, format: "wasm", version: manifest.version, ...(manifest.platform && { platform: manifest.platform }), url: `${name}.wasm`, sha256: createHash("sha256").update(bytes).digest("hex") });
+}
+
 const bridged = JSON.parse(readFileSync(join(bridge, "dist/external.json"), "utf8"));
 let skipped = 0;
 for (const e of bridged) {

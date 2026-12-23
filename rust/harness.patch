@@ -1,0 +1,129 @@
+diff --git a/crates/plugin-harness/src/app.rs b/crates/plugin-harness/src/app.rs
+index 1fec647..f565711 100644
+--- a/crates/plugin-harness/src/app.rs
++++ b/crates/plugin-harness/src/app.rs
+@@ -1762,6 +1762,11 @@ impl App {
+       RECORDER.web(url, status, body, None);
+    }
+ 
++   /// Answers with `body` as it is.
++   pub fn web_bytes(&self, url: &str, status: u16, body: &[u8]) {
++      RECORDER.web(url, status, body.to_vec(), None);
++   }
++
+    /// The URLs the plugin asked of sites other than Discord, oldest first.
+    #[must_use]
+    pub fn fetched(&self) -> Vec<String> {
+@@ -2710,6 +2715,21 @@ impl Page<'_> {
+       self.app.settle();
+    }
+ 
++   /// Its switches, top to bottom.
++   #[must_use]
++   pub fn switches(&self) -> Vec<(&str, bool)> {
++      self.nodes().into_iter().filter_map(|node| match &node.kind {
++         PageKind::Toggle { label, on } => Some((label.as_str(), *on)),
++         _ => None,
++      }).collect()
++   }
++
++   pub fn flip(&self, switch: usize, on: bool) {
++      let key = self.nodes().into_iter().filter(|node| matches!(node.kind, PageKind::Toggle { .. })).nth(switch).unwrap().key;
++      phoenix_runtime::wasm_page_event(self.id, PageEvent::Toggled(key, on));
++      self.app.settle();
++   }
++
+    /// Presses its button `button`, counted from 0 as [`Page::buttons`]
+    /// lists them.
+    ///
+diff --git a/crates/plugin-harness/src/recorder.rs b/crates/plugin-harness/src/recorder.rs
+index c307b95..6e8ff30 100644
+--- a/crates/plugin-harness/src/recorder.rs
++++ b/crates/plugin-harness/src/recorder.rs
+@@ -596,6 +596,9 @@ impl Platform for Recorder {
+       record(format!("http {} {}", request.method, request.url));
+       self.with(|state| {
+          state.fetched.push(request.url.clone());
++         if let (Ok(to), Some(body)) = (std::env::var("QUOTE_OUT"), &request.body) {
++            std::fs::write(to, body).unwrap();
++         }
+          if let Some(user) = state.switch.take() {
+             state.front = user;
+          }
+diff --git a/crates/plugin-harness/tests/plugins/main.rs b/crates/plugin-harness/tests/plugins/main.rs
+index eb831ca..1fb722a 100644
+--- a/crates/plugin-harness/tests/plugins/main.rs
++++ b/crates/plugin-harness/tests/plugins/main.rs
+@@ -66,6 +66,7 @@ mod preview_message;
+ mod questify;
+ mod quick_delete;
+ mod quick_mention;
++mod quoter;
+ mod read_all;
+ mod reverse_image_search;
+ mod role_color_everywhere;
+diff --git a/crates/plugin-harness/tests/plugins/quoter.rs b/crates/plugin-harness/tests/plugins/quoter.rs
+new file mode 100644
+index 0000000..b3f8411
+--- /dev/null
++++ b/crates/plugin-harness/tests/plugins/quoter.rs
+@@ -0,0 +1,59 @@
++use plugin_harness::{Api, Message, Method, scenario};
++use serde_json::json;
++
++const AVATAR: &str = "https://cdn.discordapp.com/embed/avatars/";
++fn post(path: &str) -> Api {
++   Api::Other { method: Method::Post, path: path.to_owned() }
++}
++fn avatar(app: &plugin_harness::App) {
++   app.web_bytes(AVATAR, 200, &std::fs::read(std::env::var("QUOTE_AVATAR").unwrap()).unwrap());
++}
++
++scenario!(shows_only_on_messages_with_text, |app| {
++   assert!(app.action().shown_on(&Message::new(900).saying("bruh")));
++   assert!(!app.action().shown_on(&Message::new(901).file("cat.png")));
++});
++
++scenario!(sends_the_quote, |app| {
++   avatar(app);
++   app.reply_with(post("/channels/1/attachments"), 200, &json!({"attachments": [{"id": 0, "upload_url": "https://upload.example/x", "upload_filename": "up/quote.png"}]}));
++   app.reply_with(Api::SendMessage { channel: 1, content: String::new() }, 200, &json!({"id": "5"}));
++   app.web_bytes("https://upload.example/x", 200, b"");
++   app.action().press(&Message::new(900).saying("quoting test, hello opus!"));
++
++   let page = app.page();
++   assert_eq!(page.title(), "Catch Them In 4K.");
++   assert!(page.texts().contains(&"quoting test, hello opus!"), "{:?}", page.texts());
++   assert!(page.texts().contains(&"@someone"));
++   assert_eq!(page.images().len(), 1);
++   assert_eq!(page.switches(), [("Grayscale", false), ("Save as GIF", false), ("Show Watermark", false)]);
++   assert_eq!(page.buttons(), ["Export", "Send"]);
++   page.press(1);
++   assert_eq!(app.toasts(), [""; 0]);
++   assert_eq!(app.requests(), [post("/channels/1/attachments"), Api::SendMessage { channel: 1, content: String::new() }]);
++   assert!(app.fetched().iter().any(|url| url == "https://upload.example/x"));
++});
++
++scenario!(remembers_the_switches, |app| {
++   app.action().press(&Message::new(900).saying("bruh"));
++   app.page().flip(0, true);
++   assert_eq!(app.page().switches()[0], ("Grayscale", true));
++   app.action().press(&Message::new(901).saying("bruh 2"));
++   assert_eq!(app.page().switches()[0], ("Grayscale", true));
++});
++
++scenario!(says_when_the_avatar_does_not_load, |app| {
++   app.action().press(&Message::new(900).saying("bruh"));
++   app.page().press(1);
++   assert_eq!(app.toasts().len(), 1, "{:?}", app.toasts());
++   assert!(app.requests().is_empty());
++   assert_eq!(app.page().buttons(), ["Export", "Send"]);
++});
++
++scenario!(says_when_discord_refuses, |app| {
++   avatar(app);
++   app.reply_with(post("/channels/1/attachments"), 403, &json!({"message": "Missing Permissions", "code": 50013}));
++   app.action().press(&Message::new(900).saying("bruh"));
++   app.page().press(1);
++   assert_eq!(app.toasts(), ["Discord refused the quote (Missing Permissions)"]);
++});

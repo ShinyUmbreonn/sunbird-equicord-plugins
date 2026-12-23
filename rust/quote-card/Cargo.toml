@@ -1,0 +1,11 @@
+[package]
+name              = "quote-card"
+version           = "1.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+ab_glyph    = "0.2"
+color_quant = "1"
+gif         = { version = "0.13", default-features = false, features = [ "std" ] }
+png         = "0.17"
