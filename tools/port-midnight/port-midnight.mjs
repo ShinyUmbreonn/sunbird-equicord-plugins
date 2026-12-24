@@ -231,8 +231,9 @@ ${tokenLines}
 :root { --app-frame-border: transparent; } /* the outline around everything beside the server list, which midnight has not */
 /* the list is 72px with centered icons, so 8px leaves them where midnight's are. Discord ends the box
    it is in where the user card starts, which is higher in a call or a stream; that box has no ID, but its layout node takes a
-   min-height. The list then shrinks to leave its margin */
-#app-body > node { min-height: 100%; }
+   height. The rule reaches the boxes beside it too, and those share the window with a notice bar at times, so they have to be able to
+   shrink: a min-height pushes their end out of the window. The list then shrinks to leave its margin */
+#app-body > node { height: 100%; min-height: 0; flex-shrink: 1; }
 #rail-nav { margin: 0 0 ${gap} 8px; height: 100%; min-height: 0; flex-shrink: 1; padding-top: ${gap}; }
 /* the fades at the list's ends are square boxes, wider than the card */
 #rail-nav { overflow: hidden; }
@@ -259,7 +260,7 @@ ${tokenLines}
 
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 ${gap}; }
-#chat-pane { margin: ${gap}; }
+#chat-pane { margin: ${gap}; height: auto; min-height: 0; flex-shrink: 1; } /* an open thread has one too, as tall as its panel, so its margins took its end out of the window */
 #friends-main { margin: 0 ${gap} ${gap}; }
 #friends-header { margin-bottom: ${gap}; }
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: ${gap} ${gap} ${gap} 0; }

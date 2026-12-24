@@ -224,8 +224,8 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. It shortens the
   list rather than adding room to scroll, so it is right only with `#sidebar-nav` at full height. Both lists follow the card as it
   grows in a call or a stream, a margin on `#user-panels` included.
-- `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { min-height: 100%; }` makes it full
-  height; a `height` on `#app-body > div` does not.
+- `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { height: 100%; min-height: 0; flex-shrink: 1; }`
+  makes it full height (with `min-height: 100%` a notice bar pushes the bottom of everything else out of the window); a `height` on `#app-body > div` does not.
 - There is no `calc()`, so spacing that depends on another value is a fixed number.
 - The title bar paints before the panels, so the panels cover whatever of `#inbox` hangs below a short bar (`overflow:
   visible` on `#title-bar`, `#title-bar-strip` and `#app-title` changes nothing, and there is no `z-index`). The button sits
