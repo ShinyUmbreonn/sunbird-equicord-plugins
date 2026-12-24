@@ -224,6 +224,8 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. It shortens the
   list rather than adding room to scroll, so it is right only with `#sidebar-nav` at full height. Both lists follow the card as it
   grows in a call or a stream, a margin on `#user-panels` included.
+- An open thread is `#thread-pane`, with `#thread-header` (`#thread-pane-heading`, `#thread-bell`, `#thread-close`) and a `#chat-pane` of
+  its own in it, so a rule for `#chat-pane` reaches both chats and `#thread-pane #chat-pane` the thread's.
 - `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { height: 100%; min-height: 0; flex-shrink: 1; }`
   makes it full height (with `min-height: 100%` a notice bar pushes the bottom of everything else out of the window); a `height` on `#app-body > div` does not.
 - There is no `calc()`, so spacing that depends on another value is a fixed number.

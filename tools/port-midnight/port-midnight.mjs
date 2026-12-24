@@ -212,7 +212,7 @@ ${tokenLines}
 
 /* panel separation: .guilds (server list), .sidebarList (channel list), .panels (user panel), the chat titlebar, .chatContent,
    the member list, the friends titlebar and columns, the dm user panel, search results */
-#rail-nav, #sidebar-nav, #user-panels, #channel-header, #chat-pane, #friends-header, #friends-tab-panel, #member-list-aside, #search-results-panel {
+#rail-nav, #sidebar-nav, #user-panels, #channel-header, #thread-header, #chat-pane, #friends-header, #friends-tab-panel, #member-list-aside, #search-results-panel {
     background: ${card};
     border: var(--param-borders) solid ${edge};
     border-radius: var(--param-round);
@@ -261,6 +261,11 @@ ${tokenLines}
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 ${gap}; }
 #chat-pane { margin: ${gap}; height: auto; min-height: 0; flex-shrink: 1; } /* an open thread has one too, as tall as its panel, so its margins took its end out of the window */
+/* an open thread is two cards as the channel beside it is, a header and a chat. The gap between them is wider than
+   midnight's: Phoenix cuts off what a negative margin moves into it */
+#thread-pane { background: ${own("--bg-3", "#16161d")}; border-width: 0; }
+#thread-header { margin: 0 ${gap} 0 0; }
+#thread-pane #chat-pane { margin: ${gap} ${gap} ${gap} 0; }
 #friends-main { margin: 0 ${gap} ${gap}; }
 #friends-header { margin-bottom: ${gap}; }
 #member-list-aside, #dm-profile-aside, #search-results-panel { margin: ${gap} ${gap} ${gap} 0; }
