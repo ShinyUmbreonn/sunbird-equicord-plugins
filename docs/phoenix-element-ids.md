@@ -224,6 +224,8 @@ Found by coloring each panel and reloading (`POST /themes/reload` re-reads the a
 - `#channels` has bottom padding for the user card that lies over it, as tall as the card is at the time. It shortens the
   list rather than adding room to scroll, so it is right only with `#sidebar-nav` at full height. Both lists follow the card as it
   grows in a call or a stream, a margin on `#user-panels` included.
+- The bar for a voice disconnect is `#voice-conflict-notice` with `#voice-conflict` in it, which has the button `#voice-conflict-reconnect`.
+  `#app-body > div > #*notice*` reaches it by its place. Its width is set, so gaps beside it are padding on the outer box.
 - An open thread is `#thread-pane`, with `#thread-header` (`#thread-pane-heading`, `#thread-bell`, `#thread-close`) and a `#chat-pane` of
   its own in it, so a rule for `#chat-pane` reaches both chats and `#thread-pane #chat-pane` the thread's.
 - `#rail-nav` is in a box without an ID that ends where the user card starts. `#app-body > node { height: 100%; min-height: 0; flex-shrink: 1; }`

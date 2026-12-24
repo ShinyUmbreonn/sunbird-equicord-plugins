@@ -405,6 +405,12 @@
 /* .subtitleContainer { margin-bottom: gap }, the chat beside the channel list, the member list { margin-left: gap } */
 #channel-header { margin: 0 12px; }
 #chat-pane { margin: 12px; height: auto; min-height: 0; flex-shrink: 1; } /* an open thread has one too, as tall as its panel, so its margins took its end out of the window */
+/* the bar for a notice, above everything but the server list: midnight's .notice is 40px, round, with a gap after it and to its right.
+   The outer box keeps the gaps and the one in it is the bar. The button is Discord's own filled one, as midnight leaves it */
+#app-body > div > #*notice* { height: 52px; padding: 0 14px 12px 18px; background: transparent; }
+#app-body > div > #*notice* > * > div { height: 40px; border-radius: 8px; }
+#voice-conflict-reconnect { background: #dddfef; border-width: 0; border-radius: 8px; height: 32px; padding: 0 12px; }
+#voice-conflict-reconnect::box, #voice-conflict > *::box, #voice-conflict > * > *::box { border-width: 0; border-radius: 8px; }
 /* an open thread is two cards as the channel beside it is, a header and a chat. The gap between them is wider than
    midnight's: Phoenix cuts off what a negative margin moves into it */
 #thread-pane { background: #16161d; border-width: 0; }
